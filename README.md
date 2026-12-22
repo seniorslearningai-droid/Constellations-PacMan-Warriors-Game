@@ -4,14 +4,10 @@ A maze-chase arcade game. You play a warrior cat racing through a forest maze. C
 
 ## How to play
 
-1. **Choose your warrior.** Each of the seven cats has its own skill:
-   - **Sunflick** (ginger tabby) runs a little faster.
-   - **Nightglen** (sleek black) makes catmint last longer.
-   - **Frostmoth** (fluffy white) keeps the prey out longer.
-   - **Pebblestorm** (gray tabby) starts with an extra life.
-   - **Patchsong** (tortoiseshell) gets double points for prey.
-   - **Smokeberry** (smoky blue-gray) slows the foxes a little.
+1. **Choose your warrior.** Each of the three cats has its own skill:
+   - **Jadewind** (tortoiseshell) gets double points for prey.
    - **Tinykit** (black tabby with copper stripes) is tiny, so the foxes have to get closer to catch you.
+   - **Goldpelt** (bright gold with a white shoulder stripe) makes every scent mark worth double points.
 2. **Choose your prey.** The **squirrel** stops to nibble and is easier to stalk. The **rabbit** never stops hopping, but it's worth more points.
 3. **Clear the scent trail.** Eat every glowing mark to finish the level. The prey breaks cover twice a level. Catch it before it escapes, or before a fox scares it off.
 4. **Watch out for the four foxes.**

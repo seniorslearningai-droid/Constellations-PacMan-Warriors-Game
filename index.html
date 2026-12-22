@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Thornwood Hunt</title>
-<meta name="claude:search" content="Thornwood Hunt is a maze-chase arcade game where you play a warrior cat racing through a forest maze. Pick one of seven cats, choose to hunt a squirrel or a rabbit, clear the glowing scent trail, eat catmint to make the foxes flee, and dodge four foxes. Plays in a window or full screen. Night-forest look with hedge mazes, fireflies, autumn leaves and snow; a dot-eating maze game in the style of classic arcade chasers.">
+<meta name="claude:search" content="Thornwood Hunt is a maze-chase arcade game where you play a warrior cat racing through a forest maze. Pick one of three cats, choose to hunt a squirrel or a rabbit, clear the glowing scent trail, eat catmint to make the foxes flee, and dodge four foxes. Plays in a window or full screen. Night-forest look with hedge mazes, fireflies, autumn leaves and snow; a dot-eating maze game in the style of classic arcade chasers.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
@@ -33,8 +33,8 @@ h1{margin:0;font:400 clamp(28px,5.2vw,40px)/1.05 'Lilita One',system-ui,sans-ser
 .btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--gold2)}
 .btn.alt{background:#28432e;color:var(--ink);box-shadow:0 4px 0 #13241a}
 [hidden]{display:none!important}
-.cards{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;width:100%;max-width:620px}
-.cards .card{flex:0 0 calc((100% - 30px)/4)}
+.cards{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;width:100%;max-width:540px}
+.cards .card{flex:0 0 calc((100% - 20px)/3)}
 .cards.two{max-width:440px}.cards.two .card{flex-basis:calc((100% - 10px)/2)}
 #ov-cat > .row{position:sticky;bottom:0;padding:8px 0 6px;background:linear-gradient(rgba(9,17,11,0),rgba(9,17,11,.96) 40%)}
 .card{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 8px 12px;border-radius:14px;border:2px solid var(--line);background:#16271a;color:var(--ink);font:inherit;cursor:pointer;text-align:center}
@@ -59,17 +59,18 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media (pointer:coarse){#pad{display:grid}.help{display:none}}
 @media (max-width:540px){
   #app{padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
-  #frame{padding:5px;border-radius:16px}.ov{inset:5px;gap:8px;padding:10px 8px}
+  #frame{padding:5px;border-radius:16px}
+  /* on phones the menus use the whole screen below the header, over the arrow pad */
+  .ov{position:fixed;inset:calc(max(10px,env(safe-area-inset-top)) + 54px) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));gap:10px;padding:14px 10px;border-radius:16px;background:rgba(9,17,11,.95)}
   .ov h2{font-size:22px}.how{font-size:14px}
   .btn{font-size:18px;min-height:44px;padding:6px 20px}
 }
 /* the picker sizes itself to the board, not the window */
 #ov-cat,#ov-prey{container-type:inline-size}
-@container (max-width:580px){
-  .cards{gap:6px}.cards .card{flex-basis:calc((100% - 18px)/4)}.cards.two .card{flex-basis:calc((100% - 6px)/2)}
-  .card{padding:5px 4px 8px;border-radius:12px}.card b{font-size:15px}.card .coat{display:none}.card canvas{max-width:72px}
+@container (max-width:420px){
+  .cards{gap:6px}.cards .card{flex-basis:calc((100% - 12px)/3)}.cards.two .card{flex-basis:calc((100% - 6px)/2)}
+  .card{padding:6px 4px 10px;border-radius:12px}.card b{font-size:16px}.card small{font-size:12px}.card canvas{max-width:96px}
 }
-@container (max-width:400px){ .cards .card{flex-basis:calc((100% - 12px)/3)}.card canvas{max-width:66px} }
 @media (max-height:720px){#ov-title .intro{display:none}}
 </style>
 </head>
@@ -166,13 +167,9 @@ const THEMES = {
   winter: { ground:'#17223a', g2:'#1c2a46', speck:'#26375a', edge:'#081014', wall:'#1f403b', mid:'#2c5a52', hi:'#eef6fb', flower:['#ffffff','#d6ebff','#bde0ff'], dot:'#fff0b0', amb:'snow' }
 };
 const CATS = [
-  { id:'sunflick', name:'Sunflick', coat:'Ginger tabby with a white chest', base:'#e48a32', dark:'#a8521b', muzzle:'#fff3e4', chest:'#fff3e4', paws:'#fff3e4', earIn:'#f4a6a6', eye:'#f2b51e', pattern:'tabby', perk:'Swift paws', perkText:'Runs a little faster', speed:1.08 },
-  { id:'nightglen', name:'Nightglen', coat:'Sleek black with green eyes', base:'#2b2832', dark:'#16141a', muzzle:'#3b3743', chest:null, paws:'#2b2832', earIn:'#7a5a66', eye:'#86dc5e', pattern:'solid', perk:'Shadow pelt', perkText:'Catmint lasts longer', fright:1.35 },
-  { id:'frostmoth', name:'Frostmoth', coat:'Fluffy white with blue eyes', base:'#f3f2ee', dark:'#cfd3da', muzzle:'#ffffff', chest:null, paws:'#f3f2ee', earIn:'#f3b0b8', eye:'#6cb8f4', pattern:'longhair', whisk:'#a3acb7', perk:'Keen nose', perkText:'Prey stays out longer', preyTime:1.5 },
-  { id:'pebblestorm', name:'Pebblestorm', coat:'Gray tabby, broad and sturdy', base:'#8f9196', dark:'#55575d', muzzle:'#d7d8da', chest:'#c8c9cc', paws:'#8f9196', earIn:'#e6a4ac', eye:'#ead047', pattern:'tabby', perk:'Stout heart', perkText:'Starts with an extra life', lives:4 },
-  { id:'patchsong', name:'Patchsong', coat:'Tortoiseshell with copper patches', base:'#33261f', dark:'#1b120d', muzzle:'#4a382d', chest:null, paws:'#33261f', earIn:'#b07a72', eye:'#a3d65f', pattern:'tortie', patch:'#d88a3c', patch2:'#f0c98e', perk:'Sharp hunter', perkText:'Prey is worth double', preyPts:2 },
-  { id:'smokeberry', name:'Smokeberry', coat:'Smoky blue-gray, white muzzle', base:'#6e7e95', dark:'#4a576a', muzzle:'#eef2f6', chest:'#eef2f6', paws:'#eef2f6', earIn:'#e9a9b4', eye:'#ef8c3a', pattern:'solid', perk:'Quiet tread', perkText:'Foxes move a bit slower', foxSlow:0.93 },
-  { id:'tinykit', name:'Tinykit', coat:'Black tabby with copper stripes', base:'#1f1a1b', dark:'#b8581d', shade:'#120e0f', muzzle:'#fdf1e4', chest:null, paws:'#fbeee2', earIn:'#f4a3ab', eye:'#f5a90c', pattern:'tabby', perk:'Tiny frame', perkText:'Harder for foxes to catch', hit:.44, small:.88 }
+  { id:'jadewind', name:'Jadewind', coat:'Tortoiseshell with copper patches', base:'#33261f', dark:'#1b120d', muzzle:'#4a382d', chest:null, paws:'#33261f', earIn:'#b07a72', eye:'#a3d65f', pattern:'tortie', patch:'#d88a3c', patch2:'#f0c98e', perk:'Sharp hunter', perkText:'Prey is worth double', preyPts:2 },
+  { id:'tinykit', name:'Tinykit', coat:'Black tabby with copper stripes', base:'#1f1a1b', dark:'#b8581d', shade:'#120e0f', muzzle:'#fdf1e4', chest:null, paws:'#fbeee2', earIn:'#f4a3ab', eye:'#f5a90c', pattern:'tabby', perk:'Tiny frame', perkText:'Harder for foxes to catch', hit:.44, small:.88 },
+  { id:'goldpelt', name:'Goldpelt', coat:'Bright gold with a white shoulder stripe', base:'#f5ad16', dark:'#d68a0c', shade:'#cf850d', muzzle:'#f5ad16', chest:null, paws:'#f5ad16', earIn:'#fbc544', eye:'#3a2214', eyeStyle:'bead', noseCol:'#f8d2d9', noseRound:true, noseScale:1.4, noWhisk:true, noMouth:true, pattern:'clay', hi:'#ffd666', stripe:'#fff6e8', earScale:1.2, outline:'rgba(122,66,6,.62)', perk:'Golden touch', perkText:'Scent marks are worth double', dotPts:2 }
 ];
 const PREYS = {
   squirrel: { name:'Squirrel', text:'Darts about and stops to nibble. Easy to stalk, quick to bolt.', pts:400, wander:.46, flee:.62, nibbles:true },
@@ -189,13 +186,19 @@ const DIRS = { up:{x:0,y:-1}, down:{x:0,y:1}, left:{x:-1,y:0}, right:{x:1,y:0} }
 const DLIST = [DIRS.up, DIRS.left, DIRS.down, DIRS.right];
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// older saves stored the cat's position in the original eight-cat list
+const OLD_CAT_IDS = ['sunflick','nightglen','frostmoth','pebblestorm','jadewind','smokeberry','tinykit','goldpelt'];
+function catIndex(v){
+  const id = typeof v === 'number' ? OLD_CAT_IDS[v] : v === 'patchsong' ? 'jadewind' : v;
+  return Math.max(0, CATS.findIndex(c => c.id === id));
+}
 const store = {
   get(k,d){ try{ const v = localStorage.getItem('thornwood.'+k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } },
   set(k,v){ try{ localStorage.setItem('thornwood.'+k, JSON.stringify(v)); }catch(e){} }
 };
 
 const S = {
-  screen:'title', catIdx: Math.min(CATS.length-1, Math.max(0, store.get('cat',0)|0)), preyId: store.get('prey','squirrel') === 'rabbit' ? 'rabbit' : 'squirrel',
+  screen:'title', catIdx: catIndex(store.get('cat', 0)), preyId: store.get('prey','squirrel') === 'rabbit' ? 'rabbit' : 'squirrel',
   best: store.get('best',0)|0, muted: !!store.get('muted',false),
   level:1, score:0, lives:3, phase:'', phaseT:0, t:0, paused:false, nextDir:null, cat:null, foxes:[], attract:[],
   prey:{active:false}, frightT:0, frightMax:1, chain:0, mode:'scatter', modeIdx:0, modeT:0, releaseT:0, freezeT:0,
@@ -568,7 +571,7 @@ function checkPreyWave(){
 function eatAt(c, r){
   if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return;
   const ch = grid[r][c];
-  if (ch === '.'){ grid[r][c] = ' '; dotsLeft--; addScore(10); SFX.dot(); S.cat.mouth = 1; checkPreyWave(); }
+  if (ch === '.'){ grid[r][c] = ' '; dotsLeft--; addScore(10 * (catDef().dotPts || 1)); SFX.dot(); S.cat.mouth = 1; checkPreyWave(); }
   else if (ch === 'o'){ grid[r][c] = ' '; dotsLeft--; addScore(50); SFX.mint(); startFright(); burst(c, r, '#b7f28d', 18); S.cat.mouth = 1; checkPreyWave(); }
 }
 const near = (a, b, d) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y) < d;
@@ -692,6 +695,7 @@ function drawCat(g, x, y, s, c, o){
   o = o || {};
   const d = o.dir || DIRS.down, v = o.view || (d.x ? 'side' : d.y < 0 ? 'back' : 'front');
   const t = o.t || 0, seed = o.seed || 0, m = o.mouth || 0;
+  const OLc = c.outline || OL, ek = c.earScale || 1;
   const a1 = Math.sin(o.step || 0)*s*.05, a2 = -a1;
   const wave = Math.sin(t*4 + seed)*s*.06;
   const lw = Math.max(1, s*.03);
@@ -701,12 +705,12 @@ function drawCat(g, x, y, s, c, o){
   if (o.scale != null) g.scale(o.scale, o.scale);
   if (v === 'side' && d.x < 0) g.scale(-1, 1);
   g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = lw;
-  const fs = col => { g.fillStyle = col; g.fill(); g.strokeStyle = OL; g.lineWidth = lw; g.stroke(); };
+  const fs = col => { g.fillStyle = col; g.fill(); g.strokeStyle = OLc; g.lineWidth = lw; g.stroke(); };
   if (!o.noShadow){ g.fillStyle = 'rgba(0,0,0,.3)'; E(g, 0, s*.4, s*.32, s*.08); g.fill(); }
   const tw = s*(c.pattern === 'longhair' ? .15 : .1);
   const tail = (x0,y0,x1,y1,x2,y2) => {
     g.beginPath(); g.moveTo(x0,y0); g.quadraticCurveTo(x1,y1,x2,y2);
-    g.strokeStyle = OL; g.lineWidth = tw + lw*2; g.stroke();
+    g.strokeStyle = OLc; g.lineWidth = tw + lw*2; g.stroke();
     g.strokeStyle = c.base; g.lineWidth = tw; g.stroke();
     if (c.pattern === 'tabby'){ g.setLineDash([s*.045, s*.05]); g.strokeStyle = c.dark; g.stroke(); g.setLineDash([]); }
     if (c.pattern === 'tortie'){ g.setLineDash([s*.08, s*.12]); g.strokeStyle = c.patch; g.stroke(); g.setLineDash([]); }
@@ -731,6 +735,10 @@ function drawCat(g, x, y, s, c, o){
       g.fillStyle = c.patch; E(g, hx - hr*.55, hy - hr*.55, hr*.62, hr*.5, .4); g.fill();
       g.fillStyle = c.patch2; E(g, hx + hr*.7, hy + hr*.15, hr*.42, hr*.6); g.fill();
       g.restore();
+    } else if (c.pattern === 'clay'){
+      g.save(); C(g, hx, hy, hr); g.clip();
+      g.globalAlpha = .55; g.fillStyle = c.hi; E(g, hx - hr*.3, hy - hr*.5, hr*.6, hr*.35, -.3); g.fill();
+      g.globalAlpha = 1; g.restore();
     }
   };
   const bodyPatt = (bx, by, rx, ry, horiz) => {
@@ -743,23 +751,36 @@ function drawCat(g, x, y, s, c, o){
       g.fillStyle = c.patch2; E(g, bx + rx*.55, by + ry*.35, rx*.4, ry*.5); g.fill();
     } else if (c.pattern === 'longhair'){
       g.fillStyle = 'rgba(200,210,225,.5)'; E(g, bx, by + ry*.6, rx, ry*.5); g.fill();
+    } else if (c.pattern === 'clay'){
+      g.globalAlpha = .45; g.fillStyle = c.hi; E(g, bx - rx*.3, by - ry*.45, rx*.55, ry*.3); g.fill(); g.globalAlpha = 1;
     }
+    if (c.stripe){ g.strokeStyle = c.stripe; g.lineWidth = s*.045; g.beginPath(); g.moveTo(bx + rx*.42, by - ry*.75); g.quadraticCurveTo(bx + rx*.62, by - ry*.1, bx + rx*.55, by + ry*.55); g.stroke(); }
     g.restore();
-    E(g, bx, by, rx, ry); g.strokeStyle = OL; g.lineWidth = lw; g.stroke();
+    E(g, bx, by, rx, ry); g.strokeStyle = OLc; g.lineWidth = lw; g.stroke();
   };
   const eye = (ex, ey, rx, ry, lx) => {
     if (blink || o.dizzy){
-      g.strokeStyle = OL; g.lineWidth = s*.03; g.beginPath();
+      g.strokeStyle = OLc; g.lineWidth = s*.03; g.beginPath();
       if (o.dizzy){ g.moveTo(ex-rx, ey-rx); g.lineTo(ex+rx, ey+rx); g.moveTo(ex+rx, ey-rx); g.lineTo(ex-rx, ey+rx); }
       else { g.moveTo(ex-rx, ey); g.quadraticCurveTo(ex, ey + ry*.7, ex+rx, ey); }
       g.stroke(); g.lineWidth = lw; return;
+    }
+    if (c.eyeStyle === 'bead'){
+      E(g, ex, ey, rx*.78, ry*.95); g.fillStyle = c.eye; g.fill();
+      g.fillStyle = 'rgba(255,255,255,.5)'; C(g, ex - rx*.22, ey - ry*.38, rx*.2); g.fill();
+      return;
     }
     E(g, ex, ey, rx, ry); fs(c.eye);
     g.fillStyle = '#120c08'; E(g, ex + (lx || 0), ey, rx*.34, ry*.84); g.fill();
     g.fillStyle = '#fff'; C(g, ex - rx*.3, ey - ry*.4, rx*.3); g.fill();
   };
-  const nose = (nx, ny, w) => { g.beginPath(); g.moveTo(nx-w, ny-w*.6); g.lineTo(nx+w, ny-w*.6); g.lineTo(nx, ny+w*.55); g.closePath(); g.fillStyle = '#e58b9a'; g.fill(); };
+  const nose = (nx, ny, w) => {
+    w *= c.noseScale || 1; g.fillStyle = c.noseCol || '#e58b9a';
+    if (c.noseRound){ E(g, nx, ny, w, w*.75, -.15); g.fill(); return; }
+    g.beginPath(); g.moveTo(nx-w, ny-w*.6); g.lineTo(nx+w, ny-w*.6); g.lineTo(nx, ny+w*.55); g.closePath(); g.fill();
+  };
   const whisk = (wx, wy, dir) => {
+    if (c.noWhisk) return;
     g.strokeStyle = c.whisk || 'rgba(255,255,255,.8)'; g.lineWidth = Math.max(.7, s*.014); g.beginPath();
     for (const k of [-1,0,1]){ g.moveTo(wx, wy + k*s*.02); g.lineTo(wx + dir*s*.22, wy + k*s*.05 - s*.01); }
     g.stroke(); g.lineWidth = lw;
@@ -775,10 +796,10 @@ function drawCat(g, x, y, s, c, o){
     bodyPatt(-s*.05, s*.12, s*.29, s*.18, true);
     leg(-s*.13 + a1, s*.31, c.paws); leg(s*.17 + a2, s*.31, c.paws);
     const hx = s*.2, hy = -s*.1, hr = s*.24;
-    ear(hx - s*.18, hy - s*.08, hx - s*.14, hy - s*.36, hx - s*.0, hy - s*.21, null);
+    ear(hx - s*.18, hy - s*.08, hx - s*.14, hy - s*.36*ek, hx - s*.0, hy - s*.21, null);
     if (c.pattern === 'longhair'){ g.beginPath(); g.moveTo(hx - s*.2, hy + s*.02); g.lineTo(hx - s*.1, hy + s*.3); g.lineTo(hx + s*.06, hy + s*.18); g.closePath(); fs(c.base); }
-    C(g, hx, hy, hr); fs(c.base); patt(hx, hy, hr, false); C(g, hx, hy, hr); g.strokeStyle = OL; g.stroke();
-    ear(hx - s*.03, hy - s*.2, hx + s*.06, hy - s*.43, hx + s*.16, hy - s*.17, c.earIn);
+    C(g, hx, hy, hr); fs(c.base); patt(hx, hy, hr, false); C(g, hx, hy, hr); g.strokeStyle = OLc; g.stroke();
+    ear(hx - s*.03, hy - s*.2, hx + s*.06, hy - s*.43*ek, hx + s*.16, hy - s*.17, c.earIn);
     E(g, hx + s*.13, hy + s*.08, s*.12, s*.085); g.fillStyle = c.muzzle; g.fill();
     if (m > .05){ g.fillStyle = '#5a1a22'; E(g, hx + s*.16, hy + s*.14, s*.06, s*.02 + s*.045*m); g.fill(); }
     eye(hx + s*.07, hy - s*.04, s*.055, s*.07, s*.015);
@@ -792,21 +813,21 @@ function drawCat(g, x, y, s, c, o){
     E(g, -s*.1, s*.34 - Math.max(0, a1)*.9, s*.065, s*.05); fs(c.paws);
     E(g, s*.1, s*.34 - Math.max(0, a2)*.9, s*.065, s*.05); fs(c.paws);
     const hy = -s*.05, hr = s*.28;
-    ear(-s*.27, hy - s*.06, -s*.23, hy - s*.38, -s*.04, hy - s*.25, c.earIn);
-    ear(s*.27, hy - s*.06, s*.23, hy - s*.38, s*.04, hy - s*.25, c.earIn);
+    ear(-s*.27, hy - s*.06, -s*.23*ek, hy - s*.38*ek, -s*.04, hy - s*.25, c.earIn);
+    ear(s*.27, hy - s*.06, s*.23*ek, hy - s*.38*ek, s*.04, hy - s*.25, c.earIn);
     if (c.pattern === 'longhair') for (const k of [-1,1]){ g.beginPath(); g.moveTo(k*s*.22, hy - s*.02); g.lineTo(k*s*.37, hy + s*.12); g.lineTo(k*s*.18, hy + s*.2); g.closePath(); fs(c.base); }
-    C(g, 0, hy, hr); fs(c.base); patt(0, hy, hr, true); C(g, 0, hy, hr); g.strokeStyle = OL; g.stroke();
+    C(g, 0, hy, hr); fs(c.base); patt(0, hy, hr, true); C(g, 0, hy, hr); g.strokeStyle = OLc; g.stroke();
     g.fillStyle = c.muzzle; E(g, -s*.07, hy + s*.12, s*.09, s*.07); g.fill(); E(g, s*.07, hy + s*.12, s*.09, s*.07); g.fill();
     eye(-s*.11, hy - s*.02, s*.06, s*.075); eye(s*.11, hy - s*.02, s*.06, s*.075);
     nose(0, hy + s*.08, s*.03);
     if (m > .05){ g.fillStyle = '#5a1a22'; E(g, 0, hy + s*.155, s*.05, s*.015 + s*.04*m); g.fill(); }
-    else { g.strokeStyle = OL; g.beginPath(); g.moveTo(-s*.05, hy + s*.13); g.quadraticCurveTo(-s*.025, hy + s*.165, 0, hy + s*.12); g.quadraticCurveTo(s*.025, hy + s*.165, s*.05, hy + s*.13); g.stroke(); }
+    else if (!c.noMouth){ g.strokeStyle = OLc; g.beginPath(); g.moveTo(-s*.05, hy + s*.13); g.quadraticCurveTo(-s*.025, hy + s*.165, 0, hy + s*.12); g.quadraticCurveTo(s*.025, hy + s*.165, s*.05, hy + s*.13); g.stroke(); }
     whisk(-s*.1, hy + s*.12, -1); whisk(s*.1, hy + s*.12, 1);
   } else {
     const hy = -s*.12, hr = s*.27;
-    ear(-s*.26, hy - s*.05, -s*.22, hy - s*.36, -s*.03, hy - s*.24, shade);
-    ear(s*.26, hy - s*.05, s*.22, hy - s*.36, s*.03, hy - s*.24, shade);
-    C(g, 0, hy, hr); fs(c.base); patt(0, hy, hr, false); C(g, 0, hy, hr); g.strokeStyle = OL; g.stroke();
+    ear(-s*.26, hy - s*.05, -s*.22*ek, hy - s*.36*ek, -s*.03, hy - s*.24, shade);
+    ear(s*.26, hy - s*.05, s*.22*ek, hy - s*.36*ek, s*.03, hy - s*.24, shade);
+    C(g, 0, hy, hr); fs(c.base); patt(0, hy, hr, false); C(g, 0, hy, hr); g.strokeStyle = OLc; g.stroke();
     E(g, -s*.12, s*.33 + a1*.6, s*.06, s*.06); fs(c.paws);
     E(g, s*.12, s*.33 + a2*.6, s*.06, s*.06); fs(c.paws);
     E(g, 0, s*.15, s*.25, s*.2); fs(c.base); bodyPatt(0, s*.15, s*.25, s*.2, true);
@@ -1141,7 +1162,7 @@ function syncCards(){
   document.querySelectorAll('#cats .card').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.i === S.catIdx)));
   document.querySelectorAll('#preys .card').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.p === S.preyId)));
 }
-function pickCat(i){ S.catIdx = (i + CATS.length) % CATS.length; store.set('cat', S.catIdx); syncCards(); }
+function pickCat(i){ S.catIdx = (i + CATS.length) % CATS.length; store.set('cat', catDef().id); syncCards(); }
 function pickPrey(k){ S.preyId = k; store.set('prey', k); syncCards(); }
 function showOv(name){
   for (const el of document.querySelectorAll('.ov')) el.classList.toggle('on', el.id === 'ov-' + name);
@@ -1241,13 +1262,13 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 function start(data){
-  if (data && typeof data.catIdx === 'number') S.catIdx = Math.min(CATS.length-1, Math.max(0, data.catIdx|0));
+  if (data && typeof data.catId === 'string') S.catIdx = catIndex(data.catId);
   if (data && (data.preyId === 'rabbit' || data.preyId === 'squirrel')) S.preyId = data.preyId;
   syncCards(); syncSound();
   S.level = 1; buildLevel(); setupAttract(); layout(); goMenu('title');
   requestAnimationFrame(t => { last = t; frame(t); });
 }
-window.claude?.hot?.snapshot?.(() => ({ catIdx:S.catIdx, preyId:S.preyId }));
+window.claude?.hot?.snapshot?.(() => ({ catId:catDef().id, preyId:S.preyId }));
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 }
 </script>
