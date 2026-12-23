@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Thornwood Hunt</title>
-<meta name="claude:search" content="Thornwood Hunt is a maze-chase arcade game where you play a warrior cat racing through a forest maze. Pick one of six cats, choose to hunt a squirrel or a rabbit, clear the glowing scent trail, eat catmint to make the foxes flee, and dodge four foxes. Plays in a window or full screen. Night-forest look with hedge mazes, fireflies, autumn leaves and snow; a dot-eating maze game in the style of classic arcade chasers.">
+<meta name="claude:search" content="Thornwood Hunt is a maze-chase arcade game where you play a warrior cat racing through a forest maze. Pick one of six cats, choose to hunt a squirrel or a rabbit, clear the glowing scent trail, eat catmint to make the foxes flee, and dodge four foxes. Play alone, with two players on one keyboard, or online against a friend with a player name. Plays in a window or full screen. Night-forest look with hedge mazes, fireflies, autumn leaves and snow; a dot-eating maze game in the style of classic arcade chasers.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
@@ -56,6 +56,23 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #pad svg{width:26px;height:26px;fill:currentColor}
 #pad .u{grid-column:2}#pad .l{grid-column:1;grid-row:2}#pad .d{grid-column:2;grid-row:2}#pad .r{grid-column:3;grid-row:2}
 .help{margin:0;font-size:13px;color:var(--mute)}
+.namebox{display:flex;gap:8px 10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.namebox label{font-weight:800}
+.namebox input{font:700 17px Nunito,system-ui,sans-serif;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:#16271a;color:var(--ink);width:12em;max-width:100%}
+.namebox input:focus{outline:3px solid var(--gold);outline-offset:1px}
+#net-status a{color:var(--gold);font-weight:800}
+h3.sub{margin:2px 0 -4px;font:400 17px 'Lilita One',system-ui,sans-serif;color:var(--mute)}
+.plist{display:grid;gap:6px;width:100%;max-width:440px}
+.plist:empty{display:none}
+.prow{display:flex;align-items:center;gap:10px;padding:5px 8px 5px 5px;border-radius:12px;border:2px solid var(--line);background:#16271a;text-align:left}
+.prow.inv{border-color:var(--gold);background:#23361f}
+.prow canvas{width:44px;height:44px;flex:none}
+.prow .who{flex:1;min-width:0;line-height:1.25}
+.prow .who b{display:block;font:400 17px 'Lilita One',system-ui,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prow .who small{color:var(--mute);font-size:13px}
+.prow .btn{min-height:40px;font-size:16px;padding:4px 14px;box-shadow:0 3px 0 var(--gold2)}
+.prow .btn.alt{box-shadow:0 3px 0 #13241a}
+.plist .none{margin:0;color:var(--mute);font-size:14px}
 @media (pointer:coarse){#pad{display:grid}.help{display:none}}
 @media (max-width:540px){
   #app{padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
@@ -98,12 +115,13 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
           <li><i class="m"></i><span>Catmint makes the foxes flee. Chase them back to their den.</span></li>
           <li><i class="f"></i><span>Four foxes hunt you, and each one has its own trick.</span></li>
         </ul>
-        <button class="btn" id="b-play">Play</button>
+        <div class="row"><button class="btn" id="b-play">Play</button><button class="btn alt" id="b-two">2 players</button><button class="btn alt" id="b-online">Online</button></div>
         <p class="mute" id="t-best"></p>
       </section>
 
       <section class="ov" id="ov-cat" aria-label="Choose your warrior">
-        <h2>Choose your warrior</h2>
+        <h2 id="cat-h">Choose your warrior</h2>
+        <p class="mute" id="cat-sub" hidden></p>
         <div class="cards" id="cats"></div>
         <div class="row"><button class="btn alt" id="b-cat-back">Back</button><button class="btn" id="b-cat-next">Next</button></div>
       </section>
@@ -116,8 +134,18 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 
       <section class="ov" id="ov-pause" aria-label="Paused">
         <h2>Paused</h2>
-        <p class="mute">Press P or Esc to keep hunting.</p>
+        <p class="mute" id="p-text">Press P or Esc to keep hunting.</p>
         <div class="row"><button class="btn" id="b-resume">Resume</button><button class="btn alt" id="b-quit">Quit to menu</button></div>
+      </section>
+
+      <section class="ov" id="ov-online" aria-label="Play online">
+        <h2>Play online</h2>
+        <div class="namebox"><label for="net-name">Your name</label><input id="net-name" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Type a name"></div>
+        <p class="mute" id="net-status" role="status"></p>
+        <div class="plist" id="net-invites"></div>
+        <h3 class="sub">Players online</h3>
+        <div class="plist" id="net-list"></div>
+        <div class="row"><button class="btn alt" id="b-net-back">Back</button><button class="btn alt" id="b-net-cat">Change warrior</button></div>
       </section>
 
       <section class="ov" id="ov-over" aria-label="Game over">
@@ -171,7 +199,7 @@ const CATS = [
   { id:'jadewind', name:'Jadewind', coat:'Tortoiseshell with copper patches', base:'#33261f', dark:'#1b120d', muzzle:'#4a382d', chest:null, paws:'#33261f', earIn:'#b07a72', eye:'#a3d65f', pattern:'tortie', patch:'#d88a3c', patch2:'#f0c98e', perk:'Sharp hunter', perkText:'Prey is easier to catch', preyEasy:true },
   { id:'tinykit', name:'Tinykit', coat:'Black tabby with copper stripes', base:'#1f1a1b', dark:'#b8581d', shade:'#120e0f', muzzle:'#fdf1e4', chest:null, paws:'#fbeee2', earIn:'#f4a3ab', eye:'#f5a90c', pattern:'tabby', perk:'Tiny frame', perkText:'Harder for foxes to catch', hit:.44, small:.88 },
   { id:'goldpelt', name:'Goldpelt', coat:'Bright gold with a white shoulder stripe', base:'#f5ad16', dark:'#d68a0c', shade:'#cf850d', muzzle:'#f5ad16', chest:null, paws:'#f5ad16', earIn:'#fbc544', eye:'#3a2214', eyeStyle:'bead', noseCol:'#f8d2d9', noseRound:true, noseScale:1.4, noWhisk:true, noMouth:true, pattern:'clay', hi:'#ffd666', stripe:'#fff6e8', earScale:1.2, outline:'rgba(122,66,6,.62)', perk:'Golden touch', perkText:'Prey and iced foxes are worth double', preyPts:2, foxPts:2 },
-  { id:'nightbreese', name:'Nightbreese', coat:'Jet black with big yellow eyes', base:'#1e1c24', dark:'#121016', shade:'#131117', muzzle:'#1e1c24', chest:null, paws:'#1e1c24', earIn:null, eye:'#f6c614', eyeStyle:'solid', eyeScale:1.25, eyeGap:1.22, noNose:true, noWhisk:true, noMouth:true, pattern:'clay', hi:'#4b4855', tailW:.14, tailUp:true, outline:'rgba(78,73,92,.95)', streaks:'rgba(255,222,110,.55)', perk:'Speed powers', perkText:'Runs much faster than the others', speed:1.15 },
+  { id:'nightbreeze', name:'Nightbreeze', coat:'Jet black with big yellow eyes', base:'#1e1c24', dark:'#121016', shade:'#131117', muzzle:'#1e1c24', chest:null, paws:'#1e1c24', earIn:null, eye:'#f6c614', eyeStyle:'solid', eyeScale:1.25, eyeGap:1.22, noNose:true, noWhisk:true, noMouth:true, pattern:'clay', hi:'#4b4855', tailW:.14, tailUp:true, outline:'rgba(78,73,92,.95)', streaks:'rgba(255,222,110,.55)', perk:'Speed powers', perkText:'Runs much faster than the others', speed:1.15 },
   { id:'silversplash', name:'Silversplash', coat:'Silvery gray with white ears', base:'#5f6165', dark:'#3d3f43', shade:'#484a4e', muzzle:'#5f6165', chest:null, paws:'#5f6165', earIn:'#f3f0e6', earInBig:.4, blaze:'#f3f0e6', eye:'#1f2023', eyeStyle:'bead', eyeScale:1.12, noseCol:'#25262a', noseRound:true, noseScale:1.6, noWhisk:true, noMouth:true, pattern:'clay', hi:'#8d9198', sparkle:'#e6ebf3', earScale:1.15, perk:'Long freeze', perkText:'Foxes stay iced longer', fright:1.45 },
   { id:'echosong', name:'Echosong', coat:'Light gray and fluffy, green eyes', base:'#b4bac3', dark:'#8a919b', shade:'#969da7', muzzle:'#f3f4f6', chest:'#f3f4f6', paws:'#e8ebee', earIn:'#eab0a6', eye:'#34c46a', noseCol:'#5a616b', cap:'#8d949e', whisk:'#ffffff', pattern:'longhair', perk:'Soothing song', perkText:'Foxes move a bit slower', foxSlow:.92 }
 ];
@@ -193,7 +221,7 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // older saves stored the cat's position in the original eight-cat list
 const OLD_CAT_IDS = ['sunflick','nightglen','frostmoth','pebblestorm','jadewind','smokeberry','tinykit','goldpelt'];
 function catIndex(v){
-  const id = typeof v === 'number' ? OLD_CAT_IDS[v] : v === 'patchsong' ? 'jadewind' : v;
+  const id = typeof v === 'number' ? OLD_CAT_IDS[v] : ({ patchsong:'jadewind', nightbreese:'nightbreeze' })[v] || v;
   return Math.max(0, CATS.findIndex(c => c.id === id));
 }
 const store = {
@@ -202,11 +230,14 @@ const store = {
 };
 
 const S = {
-  screen:'title', catIdx: catIndex(store.get('cat', 0)), preyId: store.get('prey','squirrel') === 'rabbit' ? 'rabbit' : 'squirrel',
+  screen:'title', catIdx: catIndex(store.get('cat', 0)), catIdx2: catIndex(store.get('cat2', 'tinykit')), pick:0,
+  preyId: store.get('prey','squirrel') === 'rabbit' ? 'rabbit' : 'squirrel',
   best: store.get('best',0)|0, muted: !!store.get('muted',false),
-  level:1, score:0, lives:3, phase:'', phaseT:0, t:0, paused:false, nextDir:null, cat:null, foxes:[], attract:[],
+  // play: 'solo', 'local' (two players, one keyboard) or 'online'. role: 'host' or 'guest' during an online hunt.
+  play:'solo', role:null, menuOpen:false, players:[], dying:-1, dotCells:[],
+  level:1, phase:'', phaseT:0, t:0, paused:false, foxes:[], attract:[],
   prey:{active:false}, frightT:0, frightMax:1, chain:0, mode:'scatter', modeIdx:0, modeT:0, releaseT:0, freezeT:0,
-  preyWave:0, preyCaught:0, pops:[], parts:[], amb:[], ambKind:'', toast:null, extraGiven:false, newBest:false,
+  preyWave:0, pops:[], parts:[], amb:[], ambKind:'', toast:null, newBest:false,
   huntT:0, pulseT:0, firstReady:false, hidden:null
 };
 
@@ -241,7 +272,9 @@ function open(c,r){
 function buildLevel(){
   grid = curMaze().rows.map(r => (r + r.slice(0,10).split('').reverse().join('')).split(''));
   totalDots = 0;
-  for (const row of grid) for (const ch of row) if (ch === '.' || ch === 'o') totalDots++;
+  S.dotCells = [];
+  grid.forEach((row, r) => row.forEach((ch, c) => { if (ch === '.' || ch === 'o') S.dotCells.push([c, r]); }));
+  totalDots = S.dotCells.length;
   dotsLeft = totalDots; S.preyWave = 0; S.prey = {active:false};
   // distance field to the den door, used by foxes running home
   homeDist = grid.map(row => row.map(() => 1e9));
@@ -339,21 +372,40 @@ function reverseMid(m){
   m.tx += m.dir.x; m.ty += m.dir.y;
   return true;
 }
-function playerChoose(m){
-  const nd = S.nextDir;
+function playerChoose(m, pl){
+  const nd = pl.nextDir;
   if (nd && open(m.x+nd.x, m.y+nd.y)) return nd;
   if ((m.dir.x || m.dir.y) && open(m.x+m.dir.x, m.y+m.dir.y)) return m.dir;
   return null;
 }
-function setDir(d){
-  S.nextDir = d;
-  const c = S.cat;
+function setDir(d, i){
+  const pl = S.players[i || 0];
+  if (!pl || pl.out) return;
+  pl.nextDir = d;
+  const c = pl.cat;
   if (S.screen === 'play' && S.phase === 'run' && c && c.moving && isRev(d, c.dir)) reverseMid(c);
+}
+
+/* ---------- Players ---------- */
+const pdef = pl => CATS[pl.ci];
+const liveP = () => S.players.filter(p => !p.out && p.cat);
+const teamMin = k => Math.min(1, ...liveP().map(p => pdef(p)[k] || 1));
+const teamMax = k => Math.max(1, ...liveP().map(p => pdef(p)[k] || 1));
+const PCOL = ['#ffd166', '#7fd3ff'];
+const shortName = n => n.length > 12 ? n.slice(0, 11) + '…' : n;
+const tagName = pl => pl.name || 'You';
+function mkPlayer(ci, name, keys){ return { ci, name, keys, score:0, lives: CATS[ci].lives || 3, out:false, cat:null, nextDir:null, preyCaught:0, extraGiven:false }; }
+function nearestCat(x, y){
+  let best = null, bd = 1e9;
+  for (const pl of liveP()){ const d = Math.abs(pl.cat.x - x) + Math.abs(pl.cat.y - y); if (d < bd){ bd = d; best = pl; } }
+  return best;
 }
 
 /* ---------- Foxes ---------- */
 function foxTarget(f){
-  const p = S.cat, pc = Math.round(p.x), pr = Math.round(p.y), pd = p.face;
+  const t = nearestCat(f.x, f.y);
+  if (!t) return f.corner;
+  const p = t.cat, pc = Math.round(p.x), pr = Math.round(p.y), pd = p.face;
   if (f.ai === 'sly' && S.prey.active) return [S.prey.x, S.prey.y];
   if (S.mode === 'scatter') return f.corner;
   switch (f.ai){
@@ -391,7 +443,7 @@ function glide(f, pts, dist){
   return f.wp >= pts.length;
 }
 const m_step = .12;
-const foxBase = () => 5.8 * Math.min(1.24, 1 + .05*(S.level-1)) * (CATS[S.catIdx].foxSlow || 1);
+const foxBase = () => 5.8 * Math.min(1.24, 1 + .05*(S.level-1)) * teamMin('foxSlow');
 function foxSpeed(f){
   const b = foxBase();
   if (f.state === 'returning') return 13;
@@ -429,20 +481,22 @@ function preyChoose(m){
   const all = DLIST.filter(d => open(m.x+d.x, m.y+d.y));
   const fwd = all.filter(d => !isRev(d, m.dir));
   if (!m.alert){ const pool = fwd.length ? fwd : all; return pool[Math.floor(Math.random()*pool.length)] || null; }
-  const c = S.cat; let best = null, bs = -1e9;
+  let best = null, bs = -1e9;
   for (const d of all){
     const nx = m.x + d.x, ny = m.y + d.y;
-    let sc = Math.hypot(nx - c.x, ny - c.y) + Math.random()*1.4 - (isRev(d, m.dir) ? .9 : 0);
+    let away = 1e9;
+    for (const pl of liveP()) away = Math.min(away, Math.hypot(nx - pl.cat.x, ny - pl.cat.y));
+    let sc = away + Math.random()*1.4 - (isRev(d, m.dir) ? .9 : 0);
     for (const f of S.foxes) if (f.state === 'roam' && !f.fright && Math.abs(f.x-nx) + Math.abs(f.y-ny) < 2) sc -= 3;
     if (sc > bs){ bs = sc; best = d; }
   }
   return best;
 }
 function spawnPrey(){
-  const c = S.cat, cands = [];
+  const cands = [];
   for (let r = 1; r < ROWS-1; r++) for (let x = 1; x < COLS-1; x++){
     if (!open(x,r) || (isTunnelRow(r) && (x <= 2 || x >= COLS-3))) continue;
-    if (Math.abs(x - c.x) + Math.abs(r - c.y) < 8) continue;
+    if (liveP().some(pl => Math.abs(x - pl.cat.x) + Math.abs(r - pl.cat.y) < 8)) continue;
     if (S.foxes.some(f => f.state === 'roam' && Math.abs(f.x - x) + Math.abs(f.y - r) < 4)) continue;
     cands.push([x,r]);
   }
@@ -450,7 +504,7 @@ function spawnPrey(){
   const [x, r] = cands[Math.floor(Math.random()*cands.length)];
   const p = mover(x, r, null);
   const dirs = DLIST.filter(d => open(x+d.x, r+d.y)); p.dir = dirs[0] || DIRS.left;
-  Object.assign(p, { active:true, kind:S.preyId, time: 16*(CATS[S.catIdx].preyTime || 1), nibble:0, nibCd:1.2, alert:false, hface:1, spawnT:0 });
+  Object.assign(p, { active:true, kind:S.preyId, time: 16*teamMax('preyTime'), nibble:0, nibCd:1.2, alert:false, hface:1, spawnT:0 });
   p.timeMax = p.time;
   S.prey = p;
   burst(x, r, '#fff6c8', 14);
@@ -461,16 +515,17 @@ function updatePrey(h){
   const p = S.prey, def = PREYS[p.kind];
   p.time -= h; p.spawnT += h;
   if (p.time <= 0){ p.active = false; burst(p.x, p.y, '#d9cbb0', 12); toast('The ' + def.name.toLowerCase() + ' got away'); return; }
-  const c = S.cat;
-  const easy = catDef().preyEasy;
-  p.alert = Math.hypot(p.x - c.x, p.y - c.y) < (easy ? 5 : 6.5);
+  const nb = nearestCat(p.x, p.y);
+  if (!nb) return;
+  const easy = pdef(nb).preyEasy;
+  p.alert = liveP().some(pl => Math.hypot(p.x - pl.cat.x, p.y - pl.cat.y) < (pdef(pl).preyEasy ? 5 : 6.5));
   if (def.nibbles){
     if (p.nibble > 0){ p.nibble -= h; if (p.alert) p.nibble = 0; else return; }
     else { p.nibCd -= h; if (p.nibCd <= 0 && !p.alert){ p.nibble = .9 + Math.random()*.6; p.nibCd = 1.8 + Math.random()*2; return; } }
   }
   // a long chase tires the prey out
   p.tired = p.alert ? (p.tired || 0) + h : Math.max(0, (p.tired || 0) - h*.5);
-  const sp = catSpeed() * (p.alert ? def.flee * (easy ? .84 : 1) * Math.max(.72, 1 - p.tired*(easy ? .08 : .05)) : def.wander);
+  const sp = catSpeed(nb) * (p.alert ? def.flee * (easy ? .84 : 1) * Math.max(.72, 1 - p.tired*(easy ? .08 : .05)) : def.wander);
   advance(p, sp*h, preyChoose);
   if (p.dir.x) p.hface = p.dir.x;
   p.step += sp*h*2.2;
@@ -478,11 +533,12 @@ function updatePrey(h){
 
 /* ---------- Effects ---------- */
 function burst(x, y, col, n){
+  netEv(['b', r2(x), r2(y), col, n]);
   if (RM) n = Math.ceil(n/3);
   for (let i = 0; i < n; i++){ const a = Math.random()*Math.PI*2, v = 1 + Math.random()*3; S.parts.push({ x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v, life:.6 + Math.random()*.4, t:0, col, r:.06 + Math.random()*.08 }); }
 }
-function pop(x, y, text, col){ S.pops.push({ x, y, text:String(text), t:0, col: col || '#fff' }); }
-function toast(text){ S.toast = { text, t:2.4 }; }
+function pop(x, y, text, col){ netEv(['p', r2(x), r2(y), String(text), col || '#fff']); S.pops.push({ x, y, text:String(text), t:0, col: col || '#fff' }); }
+function toast(text){ netEv(['t', text]); S.toast = { text, t:2.4 }; }
 
 function initAmb(){
   const kind = theme().amb; S.ambKind = kind; S.amb = [];
@@ -532,15 +588,20 @@ const SFX = {
 
 /* ---------- Game flow ---------- */
 const catDef = () => CATS[S.catIdx];
-const catSpeed = () => 6.4 * Math.min(1.15, 1 + .03*(S.level-1)) * (catDef().speed || 1) * (S.frightT > 0 ? 1.06 : 1);
-const frightDur = () => Math.max(1.6, 7.5 - .8*(S.level-1)) * (catDef().fright || 1);
+const catSpeed = pl => 6.4 * Math.min(1.15, 1 + .03*(S.level-1)) * (pdef(pl).speed || 1) * (S.frightT > 0 ? 1.06 : 1);
+const frightDur = () => Math.max(1.6, 7.5 - .8*(S.level-1)) * teamMax('fright');
 
 function resetActors(){
-  S.cat = mover(10, 17, DIRS.left); S.cat.mouth = 0; S.nextDir = null;
+  const spots = S.players.length > 1 ? [[9,17,DIRS.left],[11,17,DIRS.right]] : [[10,17,DIRS.left]];
+  S.players.forEach((pl, i) => {
+    pl.cat = pl.out ? null : Object.assign(mover(spots[i][0], spots[i][1], spots[i][2]), { mouth:0 });
+    pl.nextDir = null;
+  });
+  S.dying = -1;
   const k = Math.max(.35, 1 - .15*(S.level-1));
   const rel = [0, 1.2, 4.5, 8].map(v => v*k);
-  const spots = [[10,7],[8,10],[10,10],[12,10]];
-  S.foxes = FOXDEFS.map((d,i) => Object.assign(mover(spots[i][0], spots[i][1], i ? DIRS.down : DIRS.left),
+  const spots2 = [[10,7],[8,10],[10,10],[12,10]];
+  S.foxes = FOXDEFS.map((d,i) => Object.assign(mover(spots2[i][0], spots2[i][1], i ? DIRS.down : DIRS.left),
     { def:d, ai:d.ai, corner:d.corner, state: i ? 'den' : 'roam', fright:false, release:rel[i], step:Math.random()*6, wp:0, bob:Math.random()*6, forceRev:false }));
   S.prey = {active:false}; S.frightT = 0; S.chain = 0; S.mode = 'scatter'; S.modeIdx = 0; S.modeT = 0; S.releaseT = 0; S.freezeT = 0; S.hidden = null;
 }
@@ -549,17 +610,24 @@ function setPhase(p){
   if (p === 'ready' && S.firstReady) SFX.start();
   if (p === 'run'){ S.firstReady = false; S.huntT = .8; }
 }
-function startGame(){
+function localPlayers(){
+  if (S.play === 'local') return [mkPlayer(S.catIdx, 'Player 1', 'wasd'), mkPlayer(S.catIdx2, 'Player 2', 'arrows')];
+  return [mkPlayer(S.catIdx, '', 'any')];
+}
+function startGame(players){
   ac();
-  S.screen = 'play'; showOv(null);
-  S.level = 1; S.score = 0; S.lives = catDef().lives || 3; S.preyCaught = 0; S.extraGiven = false; S.newBest = false; S.paused = false;
+  if (S.play === 'online' && !players) return;
+  S.players = players || localPlayers();
+  S.screen = 'play'; S.menuOpen = false; showOv(null);
+  S.level = 1; S.newBest = false; S.paused = false;
   S.pops = []; S.parts = []; S.toast = null;
   buildLevel(); resetActors(); S.firstReady = true; setPhase('card');
 }
-function addScore(n){
-  S.score += n;
-  if (!S.extraGiven && S.score >= 10000){ S.extraGiven = true; S.lives++; SFX.life(); toast('Extra life!'); }
-  if (S.score > S.best){ S.best = S.score; S.newBest = true; }
+function addScore(n, pl){
+  pl.score += n;
+  if (!pl.extraGiven && pl.score >= 10000){ pl.extraGiven = true; pl.lives++; SFX.life(); toast(S.players.length > 1 ? tagName(pl) + ' earned an extra life!' : 'Extra life!'); }
+  // the best score is kept for one-player hunts
+  if (S.play === 'solo' && pl.score > S.best){ S.best = pl.score; S.newBest = true; }
 }
 function startFright(){
   S.frightMax = S.frightT = frightDur(); S.chain = 0; S.pulseT = 0;
@@ -573,32 +641,38 @@ function checkPreyWave(){
   const eaten = 1 - dotsLeft/totalDots, marks = [.22, .62];
   if (S.preyWave < marks.length && eaten >= marks[S.preyWave]){ S.preyWave++; if (!S.prey.active) spawnPrey(); }
 }
-function eatAt(c, r){
+function eatAt(c, r, pl){
   if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return;
   const ch = grid[r][c];
-  if (ch === '.'){ grid[r][c] = ' '; dotsLeft--; addScore(10); SFX.dot(); S.cat.mouth = 1; checkPreyWave(); }
-  else if (ch === 'o'){ grid[r][c] = ' '; dotsLeft--; addScore(50); SFX.mint(); startFright(); burst(c, r, '#b7f28d', 18); S.cat.mouth = 1; checkPreyWave(); }
+  if (ch === '.'){ grid[r][c] = ' '; dotsLeft--; addScore(10, pl); SFX.dot(); pl.cat.mouth = 1; checkPreyWave(); }
+  else if (ch === 'o'){ grid[r][c] = ' '; dotsLeft--; addScore(50, pl); SFX.mint(); startFright(); burst(c, r, '#b7f28d', 18); pl.cat.mouth = 1; checkPreyWave(); }
 }
 const near = (a, b, d) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y) < d;
 function collide(){
-  const c = S.cat;
-  for (const f of S.foxes){
-    if (f.state !== 'roam' || !near(f, c, f.fright ? .62 : (catDef().hit || .62))) continue;
-    if (f.fright){
-      S.chain++; const pts = 200 * 2**(S.chain-1) * (catDef().foxPts || 1); addScore(pts);
-      pop(f.x, f.y, pts, '#bfe6ff'); burst(f.x, f.y, '#e9f2ff', 12);
-      f.fright = false; f.state = 'returning'; S.freezeT = .45; S.hidden = f; SFX.fox();
-    } else { die(); return; }
+  const multi = S.players.length > 1;
+  for (let i = 0; i < S.players.length; i++){
+    const pl = S.players[i], c = pl.cat;
+    if (pl.out || !c) continue;
+    const cd = pdef(pl);
+    for (const f of S.foxes){
+      if (f.state !== 'roam' || !near(f, c, f.fright ? .62 : (cd.hit || .62))) continue;
+      if (f.fright){
+        S.chain++; const pts = 200 * 2**(S.chain-1) * (cd.foxPts || 1); addScore(pts, pl);
+        pop(f.x, f.y, pts, '#bfe6ff'); burst(f.x, f.y, '#e9f2ff', 12);
+        f.fright = false; f.state = 'returning'; S.freezeT = .45; S.hidden = f; SFX.fox();
+      } else { die(i); return; }
+    }
+    const p = S.prey;
+    if (p.active && near(p, c, cd.preyEasy ? .95 : .75)){
+      const def = PREYS[p.kind], pts = (def.pts + 100*(S.level-1)) * (cd.preyPts || 1);
+      addScore(pts, pl); pl.preyCaught++; p.active = false;
+      pop(p.x, p.y, pts, '#ffe27a'); burst(p.x, p.y, '#ffe27a', 20); SFX.prey();
+      toast((multi ? tagName(pl) + ' caught' : 'Caught') + ' the ' + def.name.toLowerCase() + '!');
+      return;
+    }
   }
   const p = S.prey;
   if (!p.active) return;
-  if (near(p, c, catDef().preyEasy ? .95 : .75)){
-    const def = PREYS[p.kind], pts = (def.pts + 100*(S.level-1)) * (catDef().preyPts || 1);
-    addScore(pts); S.preyCaught++; p.active = false;
-    pop(p.x, p.y, pts, '#ffe27a'); burst(p.x, p.y, '#ffe27a', 20); SFX.prey();
-    toast('Caught the ' + def.name.toLowerCase() + '!');
-    return;
-  }
   for (const f of S.foxes){
     if (f.state === 'roam' && !f.fright && near(f, p, .62)){
       p.active = false; burst(p.x, p.y, '#d9cbb0', 14);
@@ -607,7 +681,7 @@ function collide(){
     }
   }
 }
-function die(){ setPhase('dying'); S.prey.active = false; SFX.die(); }
+function die(i){ S.dying = i; setPhase('dying'); S.prey.active = false; SFX.die(); }
 function step(h){
   if (S.frightT > 0){
     S.frightT -= h; S.pulseT -= h;
@@ -622,12 +696,16 @@ function step(h){
     }
   }
   S.releaseT += h;
-  const c = S.cat, sp = catSpeed();
-  advance(c, sp*h, playerChoose);
-  if (c.moving) c.step += sp*h*1.7;
-  eatAt(Math.round(c.x), Math.round(c.y));
-  c.mouth = Math.max(0, c.mouth - h*5);
-  if (dotsLeft <= 0){ setPhase('clear'); SFX.clear(); S.prey.active = false; return; }
+  for (const pl of S.players){
+    const c = pl.cat;
+    if (pl.out || !c) continue;
+    const sp = catSpeed(pl);
+    advance(c, sp*h, m => playerChoose(m, pl));
+    if (c.moving) c.step += sp*h*1.7;
+    eatAt(Math.round(c.x), Math.round(c.y), pl);
+    c.mouth = Math.max(0, c.mouth - h*5);
+    if (dotsLeft <= 0){ setPhase('clear'); SFX.clear(); S.prey.active = false; return; }
+  }
   for (const f of S.foxes) updateFox(f, h);
   if (S.prey.active) updatePrey(h);
   collide();
@@ -644,6 +722,8 @@ function update(dt){
     for (const f of S.attract){ advance(f, 3.6*dt, foxChoose); f.step += 3.6*dt*1.6; }
     return;
   }
+  // an online guest only shows what the host's game sends
+  if (S.role === 'guest'){ netGuestUpdate(dt); return; }
   if (S.paused) return;
   S.phaseT += dt; S.huntT = Math.max(0, S.huntT - dt);
   switch (S.phase){
@@ -657,8 +737,12 @@ function update(dt){
     }
     case 'dying':
       if (S.phaseT > 2.1){
-        S.lives--;
-        if (S.lives <= 0) gameOver();
+        const pl = S.players[S.dying];
+        if (pl){
+          pl.lives--;
+          if (pl.lives <= 0){ pl.out = true; pl.cat = null; if (S.players.length > 1 && liveP().length) toast(tagName(pl) + ' is out of lives'); }
+        }
+        if (!S.players.some(p => !p.out)) gameOver();
         else { resetActors(); setPhase('ready'); }
       }
       break;
@@ -668,11 +752,28 @@ function update(dt){
   }
 }
 function gameOver(){
-  store.set('best', S.best);
-  S.screen = 'over';
-  $('o-title').textContent = S.newBest ? 'New best hunt!' : 'The hunt is over';
-  $('o-text').textContent = catDef().name + ' scored ' + S.score.toLocaleString() + ' points, reached level ' + S.level + ' and caught ' + S.preyCaught + ' prey.';
-  $('o-best').textContent = 'Best score ' + S.best.toLocaleString();
+  let title, text;
+  const ps = S.players;
+  if (ps.length === 1){
+    const pl = ps[0];
+    store.set('best', S.best);
+    title = S.newBest ? 'New best hunt!' : 'The hunt is over';
+    text = pdef(pl).name + ' scored ' + pl.score.toLocaleString() + ' points, reached level ' + S.level + ' and caught ' + pl.preyCaught + ' prey.';
+  } else {
+    const [a, b] = ps;
+    title = a.score === b.score ? 'It\u2019s a tie!' : (a.score > b.score ? a : b).name + ' wins!';
+    text = ps.map(p => p.name + ' (' + pdef(p).name + ') scored ' + p.score.toLocaleString()).join(' and ') + '. You reached level ' + S.level + '.';
+  }
+  if (S.role === 'host') netHostOver(title, text);
+  showOver(title, text);
+}
+function showOver(title, text){
+  S.screen = 'over'; S.menuOpen = false;
+  $('o-title').textContent = title;
+  $('o-text').textContent = text;
+  $('o-best').textContent = S.play === 'solo' ? 'Best score ' + S.best.toLocaleString() : '';
+  $('b-again').textContent = S.play === 'online' ? 'Back to the lobby' : 'Hunt again';
+  $('b-change').textContent = S.play === 'online' ? 'Main menu' : S.play === 'local' ? 'Change warriors' : 'Change warrior';
   setupAttract(); showOv('over');
 }
 function setupAttract(){
@@ -680,16 +781,28 @@ function setupAttract(){
   S.attract = FOXDEFS.map((d,i) => Object.assign(mover(spots[i][0], spots[i][1], DIRS.down), { def:d, state:'roam', fright:false, wander:true, step:i, bob:i }));
 }
 function goMenu(name){
-  S.screen = name; S.paused = false;
+  S.screen = name; S.paused = false; S.menuOpen = false;
   if (name === 'title'){ $('t-best').textContent = S.best ? 'Best score ' + S.best.toLocaleString() : 'Pick a warrior and start your first hunt.'; }
+  if (name === 'cat') setPickText();
+  if (name === 'prey') $('b-start').textContent = S.play === 'online' ? 'Find players' : 'Start the hunt';
+  if (name === 'online') netRender();
+  syncCards();
   showOv(name);
 }
 function quitToMenu(){
-  store.set('best', S.best);
-  S.level = 1; S.score = 0; buildLevel(); setupAttract(); goMenu('title');
+  if (S.play === 'online') netOffline();
+  if (S.play === 'solo') store.set('best', S.best);
+  S.players = []; S.role = null;
+  S.level = 1; buildLevel(); setupAttract(); goMenu('title');
 }
 function togglePause(force){
   if (S.screen !== 'play') return;
+  if (S.play === 'online'){
+    // an online hunt keeps going: this only opens the menu
+    S.menuOpen = force != null ? force : !S.menuOpen;
+    showOv(S.menuOpen ? 'pause' : null);
+    return;
+  }
   S.paused = force != null ? force : !S.paused;
   showOv(S.paused ? 'pause' : null);
 }
@@ -1036,21 +1149,36 @@ function drawHUD(g){
   const ls = Math.max(12, Math.round(T*.5)), vs = Math.max(16, Math.round(T*.92));
   g.fillStyle = '#0f1c12'; g.fillRect(0, 0, W, TOP*T);
   g.textBaseline = 'alphabetic';
+  const ps = S.players, multi = ps.length > 1;
   g.font = `800 ${ls}px Nunito, system-ui, sans-serif`; g.fillStyle = '#b4c2a8';
-  g.textAlign = 'left'; g.fillText('Score', T*.6, T*.95);
-  g.textAlign = 'right'; g.fillText('Best', W - T*.6, T*.95);
+  if (multi){
+    g.fillStyle = PCOL[0]; g.textAlign = 'left'; g.fillText(shortName(ps[0].name), T*.6, T*.95);
+    g.fillStyle = PCOL[1]; g.textAlign = 'right'; g.fillText(shortName(ps[1].name), W - T*.6, T*.95);
+    g.fillStyle = '#b4c2a8';
+  } else {
+    g.textAlign = 'left'; g.fillText('Score', T*.6, T*.95);
+    g.textAlign = 'right'; g.fillText('Best', W - T*.6, T*.95);
+  }
   g.textAlign = 'center'; g.fillText('Level ' + S.level, W/2, T*.95);
   g.font = `${vs}px 'Lilita One', system-ui, sans-serif`; g.fillStyle = '#f3efe2';
-  g.textAlign = 'left'; g.fillText(S.score.toLocaleString(), T*.6, T*2.05);
-  g.textAlign = 'right'; g.fillText(S.best.toLocaleString(), W - T*.6, T*2.05);
+  g.textAlign = 'left'; g.fillText((ps[0] ? ps[0].score : 0).toLocaleString(), T*.6, T*2.05);
+  g.textAlign = 'right'; g.fillText((multi ? ps[1].score : S.best).toLocaleString(), W - T*.6, T*2.05);
   g.textAlign = 'center'; g.fillStyle = '#f6c453'; g.font = `${Math.max(14, Math.round(T*.72))}px 'Lilita One', system-ui, sans-serif`;
   g.fillText(curMaze().name, W/2, T*1.95);
   const by = (TOP + ROWS)*T, bh = BOT*T, cy = by + bh*.52;
   g.fillStyle = '#0f1c12'; g.fillRect(0, by, W, bh);
-  if (S.screen === 'play'){
-    const n = Math.min(6, S.lives - 1);
-    for (let i = 0; i < n; i++) drawCat(g, T*(1.1 + i*1.25), cy, T*1.15, catDef(), { view:'front', t:S.t, noShadow:true, seed:i*2 });
-    const pc = S.preyCaught;
+  if (S.screen === 'play' && ps.length){
+    if (multi){
+      // spare lives: player 1 on the left, player 2 on the right
+      ps.forEach((pl, j) => {
+        const n = Math.min(4, Math.max(0, pl.lives - 1));
+        for (let i = 0; i < n; i++) drawCat(g, j ? W - T*(1.1 + i*1.25) : T*(1.1 + i*1.25), cy, T*1.15, pdef(pl), { view:'front', t:S.t, noShadow:true, seed:i*2 + j });
+      });
+    } else {
+      const n = Math.min(6, ps[0].lives - 1);
+      for (let i = 0; i < n; i++) drawCat(g, T*(1.1 + i*1.25), cy, T*1.15, pdef(ps[0]), { view:'front', t:S.t, noShadow:true, seed:i*2 });
+    }
+    const pc = multi ? 0 : ps[0].preyCaught;
     if (pc){
       const k = Math.min(pc, 4);
       for (let i = 0; i < k; i++) drawPrey(g, W - T*(1.1 + i*1.15), cy + T*.05, T*1.1, S.preyId, { face:-1, t:S.t });
@@ -1102,28 +1230,33 @@ function render(){
       drawFox(g, P(f.x), P(f.y + by), T*1.12, f.def, { dir:f.face, step:f.step, t:S.t, fright:fr, flash, dazed:home, seed:f.bob });
       g.globalAlpha = 1;
     }
-    if (S.phase !== 'card'){
-      const c = S.cat, o = { dir:c.face, step:c.step, t:S.t, mouth:c.mouth, seed:1 };
-      if (S.phase === 'dying'){
+    if (S.phase !== 'card') S.players.forEach((pl, i) => {
+      const c = pl.cat, cd = pl.out ? null : pdef(pl);
+      if (!c || !cd) return;
+      const dying = S.phase === 'dying' && S.dying === i;
+      const o = { dir:c.face, step:c.step, t:S.t, mouth:c.mouth, seed:1 + i };
+      if (dying){
         const k = S.phaseT; o.dir = DIRS.down; o.dizzy = k > .3;
         o.rot = Math.max(0, Math.min(k - .3, 1.2))*9; o.scale = 1 - Math.min(1, Math.max(0, k - .3)/1.6)*.45;
         if (k > 1.6) g.globalAlpha = Math.max(0, 1 - (k - 1.6)/.4);
       }
-      if (catDef().streaks && c.moving && S.phase === 'run'){
+      if (cd.streaks && c.moving && S.phase === 'run'){
         const d = c.dir, px = -d.y, py = d.x;
-        g.strokeStyle = catDef().streaks; g.lineWidth = Math.max(1.5, T*.07); g.lineCap = 'round'; g.beginPath();
+        g.strokeStyle = cd.streaks; g.lineWidth = Math.max(1.5, T*.07); g.lineCap = 'round'; g.beginPath();
         for (const k of [-1, 0, 1]){
           const f = (S.t*7 + k*.37) % 1, bx = P(c.x) - d.x*T*(.5 + f*.25) + px*k*T*.22, by = P(c.y) - d.y*T*(.5 + f*.25) + py*k*T*.22;
           g.moveTo(bx, by); g.lineTo(bx - d.x*T*(.35 - k*k*.12), by - d.y*T*(.35 - k*k*.12));
         }
         g.stroke();
       }
-      drawCat(g, P(c.x), P(c.y), T*1.12*(catDef().small || 1), catDef(), o);
+      drawCat(g, P(c.x), P(c.y), T*1.12*(cd.small || 1), cd, o);
       g.globalAlpha = 1;
-      if (S.phase === 'dying' && S.phaseT > .3 && S.phaseT < 1.9){
-        for (let i = 0; i < 3; i++){ const a = S.t*6 + i*2.1; label(g, '★', P(c.x) + Math.cos(a)*T*.45, P(c.y) - T*.55 + Math.sin(a)*T*.12, Math.max(12, T*.45), '#ffe27a', 'rgba(0,0,0,.4)'); }
+      if (dying && S.phaseT > .3 && S.phaseT < 1.9){
+        for (let j = 0; j < 3; j++){ const a = S.t*6 + j*2.1; label(g, '★', P(c.x) + Math.cos(a)*T*.45, P(c.y) - T*.55 + Math.sin(a)*T*.12, Math.max(12, T*.45), '#ffe27a', 'rgba(0,0,0,.4)'); }
       }
-    }
+      // with two cats, a name tag shows who is who
+      if (S.players.length > 1 && !dying) label(g, S.play === 'local' ? 'P' + (i + 1) : shortName(pl.name), P(c.x), P(c.y) - T*.98, Math.max(11, Math.round(T*.46)), PCOL[i], 'rgba(0,0,0,.55)');
+    });
   } else {
     for (const f of S.attract) drawFox(g, P(f.x), P(f.y), T*1.12, f.def, { dir:f.face, step:f.step, t:S.t, seed:f.bob });
   }
@@ -1142,7 +1275,9 @@ function render(){
       g.font = `700 ${Math.max(13, Math.round(T*.6))}px Nunito, system-ui, sans-serif`; g.fillStyle = '#b4c2a8'; g.textAlign = 'center'; g.textBaseline = 'middle';
       g.fillText(curMaze().blurb, cx, ROWS*T*.4 + T*2.8);
     } else if (S.phase === 'ready'){
-      label(g, S.firstReady ? 'Ready, ' + catDef().name + '?' : 'Ready?', cx, cy, Math.max(20, T*1.05), '#f6c453');
+      label(g, !S.firstReady ? 'Ready?' : S.players.length > 1 ? 'Ready, hunters?' : 'Ready, ' + pdef(S.players[0]).name + '?', cx, cy, Math.max(20, T*1.05), '#f6c453');
+    } else if (S.phase === 'wait'){
+      label(g, 'Joining ' + shortName(S.players[0] ? S.players[0].name : 'the hunt') + '…', cx, cy, Math.max(18, T*.95), '#f6c453');
     } else if (S.phase === 'run' && S.huntT > 0){
       g.globalAlpha = Math.min(1, S.huntT*2.5); label(g, 'Hunt!', cx, cy, Math.max(22, T*1.25), '#f6c453'); g.globalAlpha = 1;
     } else if (S.phase === 'clear' && S.phaseT > .6){
@@ -1178,7 +1313,7 @@ function drawPortraits(){
   for (const c of document.querySelectorAll('canvas[data-cat]')){
     const i = +c.dataset.cat, g = c.getContext('2d');
     g.setTransform(1,0,0,1,0,0); g.clearRect(0, 0, c.width, c.height);
-    if (i === S.catIdx){ g.fillStyle = 'rgba(246,196,83,.14)'; C(g, c.width/2, c.height*.55, c.width*.46); g.fill(); }
+    if (i === curPick()){ g.fillStyle = 'rgba(246,196,83,.14)'; C(g, c.width/2, c.height*.55, c.width*.46); g.fill(); }
     drawCat(g, c.width/2, c.height*.6, c.width*.9, CATS[i], { view:'front', t:S.t, seed:i*1.3 });
   }
   for (const c of document.querySelectorAll('canvas[data-prey]')){
@@ -1191,34 +1326,67 @@ function drawPortraits(){
 function drawOverCat(){
   const c = $('o-cat'), g = c.getContext('2d');
   g.setTransform(1,0,0,1,0,0); g.clearRect(0, 0, c.width, c.height);
-  drawCat(g, c.width/2, c.height*.57, c.width*.74, catDef(), { view:'front', t:S.t, seed:3 });
+  if (S.players.length > 1) S.players.forEach((pl, i) => drawCat(g, c.width*(i ? .72 : .28), c.height*.62, c.width*.46, pdef(pl), { view:'front', t:S.t, seed:3 + i }));
+  else drawCat(g, c.width/2, c.height*.57, c.width*.74, S.players[0] ? pdef(S.players[0]) : catDef(), { view:'front', t:S.t, seed:3 });
 }
 
 /* ---------- Overlays + UI ---------- */
 $('cats').innerHTML = CATS.map((c,i) => `<button class="card" id="cat-${c.id}" data-i="${i}" aria-pressed="false"><canvas width="232" height="232" data-cat="${i}"></canvas><b>${c.name}</b><small class="coat">${c.coat}</small><span class="perk">${c.perk}</span><small>${c.perkText}</small></button>`).join('');
 $('preys').innerHTML = Object.entries(PREYS).map(([k,p]) => `<button class="card" id="prey-${k}" data-p="${k}" aria-pressed="false"><canvas width="232" height="232" data-prey="${k}"></canvas><b>${p.name}</b><small>${p.text}</small><span class="perk">${p.pts}+ points a catch</span></button>`).join('');
 function syncCards(){
-  document.querySelectorAll('#cats .card').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.i === S.catIdx)));
+  document.querySelectorAll('#cats .card').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.i === curPick())));
   document.querySelectorAll('#preys .card').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.p === S.preyId)));
 }
-function pickCat(i){ S.catIdx = (i + CATS.length) % CATS.length; store.set('cat', catDef().id); syncCards(); }
+const curPick = () => S.pick === 1 ? S.catIdx2 : S.catIdx;
+function pickCat(i){
+  i = (i + CATS.length) % CATS.length;
+  if (S.pick === 1){ S.catIdx2 = i; store.set('cat2', CATS[i].id); }
+  else { S.catIdx = i; store.set('cat', CATS[i].id); }
+  syncCards();
+}
+function setPickText(){
+  const two = S.play === 'local';
+  $('cat-h').textContent = two ? 'Player ' + (S.pick + 1) + ', choose your warrior' : 'Choose your warrior';
+  $('cat-sub').hidden = !two;
+  $('cat-sub').textContent = S.pick ? 'Player 2 moves with the arrow keys.' : 'Player 1 moves with the W A S D keys.';
+}
+function catNext(){
+  if (S.play === 'local' && S.pick === 0){ S.pick = 1; goMenu('cat'); }
+  else goMenu('prey');
+}
+function catBack(){
+  if (S.play === 'local' && S.pick === 1){ S.pick = 0; goMenu('cat'); }
+  else goMenu('title');
+}
+function huntStart(){ if (S.play === 'online') goOnline(); else startGame(); }
+function chooseMode(m){ ac(); S.play = m; S.pick = 0; S.role = null; goMenu('cat'); }
 function pickPrey(k){ S.preyId = k; store.set('prey', k); syncCards(); }
 function showOv(name){
   for (const el of document.querySelectorAll('.ov')) el.classList.toggle('on', el.id === 'ov-' + name);
-  const focus = { title:'b-play', cat:'cat-' + catDef().id, prey:'prey-' + S.preyId, pause:'b-resume', over:'b-again' }[name];
+  const focus = { title:'b-play', cat:'cat-' + CATS[curPick()].id, prey:'prey-' + S.preyId, pause:'b-resume', over:'b-again', online: $('net-name').value ? null : 'net-name' }[name];
+  if (name === 'pause'){
+    $('p-text').textContent = S.play === 'online' ? 'An online hunt keeps going while this menu is open.' : 'Press P or Esc to keep hunting.';
+    $('b-resume').textContent = S.play === 'online' ? 'Keep hunting' : 'Resume';
+    $('b-quit').textContent = S.play === 'online' ? 'Leave the hunt' : 'Quit to menu';
+  }
   if (focus) requestAnimationFrame(() => { const el = $(focus); if (el) el.focus({ preventScroll:true }); });
 }
 $('cats').addEventListener('click', e => { const b = e.target.closest('.card'); if (b) pickCat(+b.dataset.i); });
 $('preys').addEventListener('click', e => { const b = e.target.closest('.card'); if (b) pickPrey(b.dataset.p); });
-$('b-play').onclick = () => { ac(); goMenu('cat'); };
-$('b-cat-back').onclick = () => goMenu('title');
-$('b-cat-next').onclick = () => goMenu('prey');
+$('b-play').onclick = () => chooseMode('solo');
+$('b-two').onclick = () => chooseMode('local');
+$('b-online').onclick = () => chooseMode('online');
+$('b-cat-back').onclick = catBack;
+$('b-cat-next').onclick = catNext;
 $('b-prey-back').onclick = () => goMenu('cat');
-$('b-start').onclick = startGame;
+$('b-start').onclick = huntStart;
 $('b-resume').onclick = () => togglePause(false);
-$('b-quit').onclick = quitToMenu;
-$('b-again').onclick = startGame;
-$('b-change').onclick = () => { S.level = 1; buildLevel(); goMenu('cat'); };
+$('b-quit').onclick = () => { if (S.play === 'online') netBackToLobby(); else quitToMenu(); };
+$('b-again').onclick = () => { if (S.play === 'online') netBackToLobby(); else startGame(); };
+$('b-change').onclick = () => {
+  if (S.play === 'online'){ quitToMenu(); return; }
+  S.players = []; S.level = 1; buildLevel(); S.pick = 0; goMenu('cat');
+};
 $('b-pause').onclick = () => togglePause();
 function syncSound(){
   $('snd-on').style.display = S.muted ? 'none' : ''; $('snd-off').style.display = S.muted ? '' : 'none';
@@ -1250,25 +1418,33 @@ document.addEventListener('webkitfullscreenchange', syncFull);
 $('b-full').onclick = toggleFull;
 
 const KEYS = { ArrowUp:'up', KeyW:'up', ArrowDown:'down', KeyS:'down', ArrowLeft:'left', KeyA:'left', ArrowRight:'right', KeyD:'right' };
+function steer(d, who){
+  if (S.play === 'local') setDir(d, who || 0);
+  else if (S.role === 'guest') netSendDir(d);
+  else setDir(d, 0);
+}
 addEventListener('keydown', e => {
+  if (e.target && e.target.tagName === 'INPUT'){ if (e.code === 'Escape') e.target.blur(); return; }
   const k = KEYS[e.code];
   if (e.code === 'KeyM'){ toggleMute(); return; }
   if (e.code === 'KeyF'){ toggleFull(); return; }
   if (S.screen === 'play'){
-    if (k){ e.preventDefault(); if (!S.paused) setDir(DIRS[k]); return; }
+    if (k){ e.preventDefault(); if (!S.paused && !e.repeat) steer(DIRS[k], e.code.startsWith('Arrow') ? 1 : 0); return; }
     if (e.code === 'KeyP' || e.code === 'Escape'){ e.preventDefault(); togglePause(); }
     return;
   }
   if (S.screen === 'cat'){
     const cards = [...$('cats').children], cols = cards.filter(b => b.offsetTop === cards[0].offsetTop).length || 3;
     const delta = { left:-1, right:1, up:-cols, down:cols }[k];
-    if (delta){ e.preventDefault(); pickCat(S.catIdx + delta); $('cat-' + catDef().id).focus({ preventScroll:true }); }
-    else if (e.code === 'Enter' && document.activeElement && document.activeElement.classList.contains('card')){ e.preventDefault(); pickCat(+document.activeElement.dataset.i); goMenu('prey'); }
-    else if (e.code === 'Escape') goMenu('title');
+    if (delta){ e.preventDefault(); pickCat(curPick() + delta); $('cat-' + CATS[curPick()].id).focus({ preventScroll:true }); }
+    else if (e.code === 'Enter' && document.activeElement && document.activeElement.classList.contains('card')){ e.preventDefault(); pickCat(+document.activeElement.dataset.i); catNext(); }
+    else if (e.code === 'Escape') catBack();
   } else if (S.screen === 'prey'){
     if (k === 'left' || k === 'right' || k === 'up' || k === 'down'){ e.preventDefault(); pickPrey(S.preyId === 'squirrel' ? 'rabbit' : 'squirrel'); $('prey-' + S.preyId).focus({ preventScroll:true }); }
-    else if (e.code === 'Enter' && document.activeElement && document.activeElement.classList.contains('card')){ e.preventDefault(); pickPrey(document.activeElement.dataset.p); startGame(); }
+    else if (e.code === 'Enter' && document.activeElement && document.activeElement.classList.contains('card')){ e.preventDefault(); pickPrey(document.activeElement.dataset.p); huntStart(); }
     else if (e.code === 'Escape') goMenu('cat');
+  } else if (S.screen === 'online'){
+    if (e.code === 'Escape'){ netOffline(); goMenu('title'); }
   }
 });
 // swipe on the board
@@ -1278,15 +1454,427 @@ cv.addEventListener('pointermove', e => {
   if (!sw || S.screen !== 'play') return;
   const dx = e.clientX - sw.x, dy = e.clientY - sw.y;
   if (Math.abs(dx) + Math.abs(dy) < 18) return;
-  setDir(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? DIRS.right : DIRS.left) : (dy > 0 ? DIRS.down : DIRS.up));
+  steer(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? DIRS.right : DIRS.left) : (dy > 0 ? DIRS.down : DIRS.up), 1);
   sw = { x:e.clientX, y:e.clientY };
 });
 addEventListener('pointerup', () => { sw = null; });
 for (const b of document.querySelectorAll('#pad button')){
-  b.addEventListener('pointerdown', e => { e.preventDefault(); ac(); if (S.screen === 'play' && !S.paused) setDir(DIRS[b.dataset.d]); });
+  b.addEventListener('pointerdown', e => { e.preventDefault(); ac(); if (S.screen === 'play' && !S.paused) steer(DIRS[b.dataset.d], 0); });
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden && S.screen === 'play' && !S.paused) togglePause(true); });
-addEventListener('blur', () => { if (S.screen === 'play' && !S.paused && S.phase !== 'dying') togglePause(true); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && S.screen === 'play' && S.play !== 'online' && !S.paused) togglePause(true); });
+addEventListener('blur', () => { if (S.screen === 'play' && S.play !== 'online' && !S.paused && S.phase !== 'dying') togglePause(true); });
+/* ---------- Online play (Firebase Realtime Database) ---------- */
+// Online hunts use the warrior-cats-pacman Firebase project. Everything is kept under thornwood/:
+// lobby/<id> is who is online, invites/<to>/<from> are invitations, and rooms/<id> is one hunt.
+// The player who sends the invite runs the game and sends it to the other player about 15 times a second.
+// The other player sends back only the direction they want to go.
+const FIREBASE_CONFIG = {
+  authDomain: 'warrior-cats-pacman.firebaseapp.com',
+  projectId: 'warrior-cats-pacman',
+  databaseURL: 'https://warrior-cats-pacman-default-rtdb.firebaseio.com'
+};
+const SITE = 'https://seniorslearningai-droid.github.io/Constellations-PacMan-Warriors-Game/';
+const SITE_OK = location.hostname.endsWith('github.io');
+const FB_BASE = 'https://www.gstatic.com/firebasejs/12.19.0/';
+const NET = {
+  F:null, db:null, pid: Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-5),
+  on:false, connected:false, error:'', errLink:false, note:'', noteT:0, lobby:{}, invites:{},
+  lsubs:[], rsubs:[], osubs:[], out:null, room:null, peer:null, hostPrey:'squirrel',
+  seq:0, inSeq:0, ev:[], sendT:0, waitT:0, slowT:0, iv:66, lastAt:0, k0:0, cur:null
+};
+let fbLoading = null;
+function fbLoad(){
+  if (!fbLoading) fbLoading = Promise.all([import(FB_BASE + 'firebase-app.js'), import(FB_BASE + 'firebase-database.js')])
+    .then(([A, D]) => { NET.F = D; NET.db = D.getDatabase(A.initializeApp(FIREBASE_CONFIG, 'thornwood')); return NET; })
+    .catch(e => { fbLoading = null; throw e; });
+  return fbLoading;
+}
+const R = p => NET.F.ref(NET.db, 'thornwood/' + p);
+const cleanName = v => String(v || '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16);
+// each tab keeps its own name, so two tabs on one computer can play each other
+let netName = cleanName(store.get('name', ''));
+const myName = () => netName;
+function setName(v){ netName = cleanName(v); store.set('name', netName); netPresence(); netRender(); }
+const quiet = p => { if (p && p.catch) p.catch(() => {}); };
+function netNote(text){ NET.note = text; NET.noteT = performance.now(); netRender(); }
+
+// host: remember what happens between updates so the other player sees and hears it too
+for (const k of Object.keys(SFX)){
+  const f = SFX[k];
+  SFX[k] = (...a) => { netEv(['s', k]); return f(...a); };
+}
+function netEv(e){ if (S.role === 'host' && S.screen === 'play' && NET.ev.length < 60) NET.ev.push(e); }
+
+async function goOnline(){
+  S.play = 'online'; S.role = null;
+  goMenu('online');
+  if (NET.on) return;
+  NET.error = ''; NET.errLink = false; netRender();
+  try {
+    await Promise.race([fbLoad(), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 12000))]);
+  } catch (e){
+    NET.error = SITE_OK ? 'Online play couldn\u2019t connect. Check the internet and try again.' : 'Online play couldn\u2019t connect here. Check the internet, or play online on ';
+    NET.errLink = !SITE_OK;
+    netRender(); return;
+  }
+  if (S.screen !== 'online' || NET.on) return;
+  netEnterLobby();
+}
+function netEnterLobby(){
+  const F = NET.F;
+  NET.on = true; NET.error = '';
+  NET.lsubs.push(F.onValue(F.ref(NET.db, '.info/connected'), s => {
+    NET.connected = !!s.val();
+    if (NET.connected){ clearTimeout(NET.slowT); NET.error = ''; netPresence(); }
+    netRender();
+  }));
+  NET.lsubs.push(F.onValue(R('lobby'), s => { NET.lobby = s.val() || {}; netRender(); },
+    () => { NET.error = 'Online play isn\u2019t set up yet.'; netRender(); }));
+  NET.lsubs.push(F.onValue(R('invites/' + NET.pid), s => { NET.invites = s.val() || {}; netRender(); }, () => {}));
+  clearTimeout(NET.slowT);
+  NET.slowT = setTimeout(() => { if (NET.on && !NET.connected){ NET.error = 'Still trying to reach the online forest\u2026'; netRender(); } }, 9000);
+}
+function netPresence(){
+  if (!NET.on || !NET.connected) return;
+  const F = NET.F, me = R('lobby/' + NET.pid), name = myName();
+  if (!name){ quiet(F.remove(me)); return; }
+  quiet(F.onDisconnect(me).remove());
+  F.set(me, { name, cat: CATS[S.catIdx].id, state: NET.room || S.screen === 'play' || S.screen === 'over' ? 'playing' : 'lobby', t: F.serverTimestamp() })
+    .catch(() => { NET.error = 'Online play isn\u2019t set up yet.'; netRender(); });
+}
+function netOffline(){
+  netLeaveGame();
+  if (NET.out) netCancelOut();
+  for (const u of NET.lsubs) u();
+  NET.lsubs = [];
+  clearTimeout(NET.slowT);
+  if (NET.F && NET.on){ const me = R('lobby/' + NET.pid); quiet(NET.F.remove(me)); quiet(NET.F.onDisconnect(me).cancel()); }
+  NET.on = false; NET.connected = false; NET.lobby = {}; NET.invites = {};
+  S.role = null;
+}
+
+/* lobby screen */
+function netRender(){
+  if (S.screen !== 'online') return;
+  const name = myName(), noteOn = NET.note && performance.now() - NET.noteT < 7000;
+  let status;
+  if (NET.error) status = NET.error;
+  else if (!name) status = 'Type your name so other players can find you.';
+  else if (!NET.on || !NET.connected) status = 'Connecting\u2026';
+  else if (noteOn) status = NET.note;
+  else if (NET.out) status = 'Waiting for ' + NET.out.name + ' to answer\u2026';
+  else status = 'You\u2019re online as ' + name + ' with ' + CATS[S.catIdx].name + '. Invite someone to hunt with you.';
+  $('net-status').textContent = status;
+  if (NET.error && NET.errLink){
+    const a = document.createElement('a');
+    a.href = SITE; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'the game\u2019s website';
+    $('net-status').append(a, '.');
+  }
+
+  const mk = (tag, cls, text) => { const el = document.createElement(tag); if (cls) el.className = cls; if (text != null) el.textContent = text; return el; };
+  const row = (catId, title, sub, buttons, inv) => {
+    const r = mk('div', 'prow' + (inv ? ' inv' : ''));
+    const cvs = mk('canvas'); cvs.width = 88; cvs.height = 88; cvs.dataset.mini = String(catIndex(catId));
+    const who = mk('div', 'who'); who.append(mk('b', null, title), mk('small', null, sub));
+    r.append(cvs, who, ...buttons);
+    return r;
+  };
+  const btn = (text, data, alt, off) => { const b = mk('button', 'btn' + (alt ? ' alt' : ''), text); Object.assign(b.dataset, data); b.disabled = !!off; return b; };
+
+  const invBox = $('net-invites'); invBox.textContent = '';
+  if (NET.connected && name && !NET.room) for (const [from, inv] of Object.entries(NET.invites)){
+    if (!inv || typeof inv.name !== 'string') continue;
+    const prey = inv.prey === 'rabbit' ? 'a rabbit' : 'a squirrel';
+    invBox.append(row(inv.cat, cleanName(inv.name), 'wants to hunt ' + prey + ' with you', [btn('Join', { join: from }), btn('No thanks', { no: from }, true)], true));
+  }
+
+  const list = $('net-list'); list.textContent = '';
+  const others = Object.entries(NET.lobby).filter(([id, v]) => id !== NET.pid && v && typeof v.name === 'string')
+    .sort((a, b) => a[1].name.localeCompare(b[1].name));
+  if (!NET.connected){ list.append(mk('p', 'none', NET.error ? '' : 'Looking for players\u2026')); return; }
+  if (!others.length){ list.append(mk('p', 'none', 'No one else is here yet. Ask a friend to open Thornwood Hunt and choose Online.')); return; }
+  for (const [id, v] of others){
+    const cat = CATS[catIndex(v.cat)], waiting = NET.out && NET.out.pid === id, askedMe = !!NET.invites[id] && !NET.room;
+    const sub = v.state === 'playing' ? 'Hunting right now' : waiting ? 'Waiting for an answer\u2026' : askedMe ? 'Sent you an invite' : cat.name;
+    const b = v.state === 'playing' || askedMe ? [] : waiting ? [btn('Cancel', { cancel: id }, true)] : [btn('Invite', { invite: id }, false, !!NET.out || !name)];
+    list.append(row(v.cat, cleanName(v.name), sub, b));
+  }
+}
+function netDrawRows(){
+  for (const c of document.querySelectorAll('canvas[data-mini]')){
+    const g = c.getContext('2d');
+    g.setTransform(1,0,0,1,0,0); g.clearRect(0, 0, c.width, c.height);
+    drawCat(g, c.width/2, c.height*.6, c.width*.88, CATS[+c.dataset.mini] || CATS[0], { view:'front', t:S.t, seed:+c.dataset.mini, noShadow:true });
+  }
+}
+$('net-name').value = netName;
+let nameT = 0;
+$('net-name').addEventListener('input', () => {
+  clearTimeout(nameT);
+  nameT = setTimeout(() => setName($('net-name').value), 350);
+});
+$('net-name').addEventListener('change', () => { clearTimeout(nameT); setName($('net-name').value); $('net-name').value = netName; });
+$('net-list').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.invite) netInvite(b.dataset.invite);
+  else if (b.dataset.cancel) netCancelOut();
+});
+$('net-invites').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.join) netAccept(b.dataset.join);
+  else if (b.dataset.no) quiet(NET.F.remove(R('invites/' + NET.pid + '/' + b.dataset.no)));
+});
+$('b-net-back').onclick = () => { netOffline(); goMenu('title'); };
+$('b-net-cat').onclick = () => { netOffline(); S.pick = 0; goMenu('cat'); };
+
+/* invites */
+function netInvite(id){
+  const other = NET.lobby[id], name = myName();
+  if (!other || NET.out || NET.room || !name || !NET.connected) return;
+  const F = NET.F, roomRef = F.push(R('rooms')), room = roomRef.key, inv = R('invites/' + id + '/' + NET.pid);
+  NET.out = { pid:id, name: cleanName(other.name), room, inv, roomRef, started:false };
+  quiet(F.onDisconnect(roomRef).remove()); quiet(F.onDisconnect(inv).remove());
+  const me = { name, cat: CATS[S.catIdx].id, prey: S.preyId, t: F.serverTimestamp() };
+  F.set(roomRef, { host: NET.pid, hostName: name, hostCat: me.cat, guest: id, prey: S.preyId, t: me.t })
+    .then(() => F.set(inv, Object.assign({ room }, me)))
+    .then(() => {
+      if (!NET.out || NET.out.room !== room) return;
+      NET.osubs.push(F.onValue(F.child(roomRef, 'join'), s => { const j = s.val(); if (j && NET.out && NET.out.room === room) netHostStart(j); }));
+      NET.osubs.push(F.onValue(inv, s => {
+        if (s.exists() || !NET.out || NET.out.room !== room) return;
+        setTimeout(() => {
+          if (NET.out && NET.out.room === room && !NET.out.started){ const n = NET.out.name; netCancelOut(); netNote(n + ' said no thanks.'); }
+        }, 2000);
+      }));
+    })
+    .catch(() => { if (NET.out && NET.out.room === room){ netCancelOut(); netNote('That invite didn\u2019t go through. Try again.'); } });
+  netRender();
+}
+function netCancelOut(){
+  const o = NET.out; if (!o) return;
+  NET.out = null;
+  for (const u of NET.osubs) u();
+  NET.osubs = [];
+  quiet(NET.F.remove(o.inv)); quiet(NET.F.onDisconnect(o.inv).cancel());
+  if (!o.started){ quiet(NET.F.remove(o.roomRef)); quiet(NET.F.onDisconnect(o.roomRef).cancel()); }
+  netRender();
+}
+function netAccept(from){
+  const inv = NET.invites[from], F = NET.F;
+  if (!inv || NET.room || !myName()) return;
+  if (NET.out) netCancelOut();
+  const room = String(inv.room || '');
+  if (!room) return;
+  NET.room = room; NET.peer = { pid: from, name: cleanName(inv.name) || 'Your friend' };
+  F.set(R('rooms/' + room + '/join'), { name: myName(), cat: CATS[S.catIdx].id, t: F.serverTimestamp() })
+    .then(() => {
+      quiet(F.remove(R('invites/' + NET.pid + '/' + from)));
+      if (NET.room !== room) return;
+      quiet(F.onDisconnect(R('rooms/' + room + '/gone')).set(NET.pid));
+      netGuestStart(inv);
+    })
+    .catch(() => {
+      if (NET.room === room){ NET.room = null; NET.peer = null; }
+      quiet(F.remove(R('invites/' + NET.pid + '/' + from)));
+      netNote('That invite has run out. Ask for a new one.');
+    });
+}
+
+/* starting an online hunt */
+function netHostStart(j){
+  const o = NET.out, F = NET.F;
+  if (!o || o.started) return;
+  o.started = true;
+  for (const u of NET.osubs) u();
+  NET.osubs = [];
+  quiet(F.remove(o.inv)); quiet(F.onDisconnect(o.inv).cancel());
+  NET.out = null;
+  NET.room = o.room; NET.peer = { pid: o.pid, name: cleanName(j.name) || o.name };
+  S.role = 'host'; S.play = 'online';
+  NET.ev = []; NET.inSeq = 0;
+  startGame([mkPlayer(S.catIdx, myName(), 'me'), mkPlayer(catIndex(j.cat), NET.peer.name, 'net')]);
+  netPresence();
+  const base = 'rooms/' + NET.room;
+  NET.rsubs.push(F.onValue(R(base + '/in'), s => { const v = s.val(); if (typeof v === 'string') netInput(v); }));
+  NET.rsubs.push(F.onValue(R(base + '/gone'), s => { if (s.exists() && S.role === 'host') netPeerLeft(); }));
+  clearInterval(NET.sendT);
+  NET.sendT = setInterval(netSend, 66);
+}
+function netGuestStart(inv){
+  S.role = 'guest'; S.play = 'online';
+  NET.hostPrey = inv.prey === 'rabbit' ? 'rabbit' : 'squirrel';
+  S.preyId = NET.hostPrey;      // the host picked the prey for this hunt; your own choice comes back afterwards
+  S.players = [mkPlayer(catIndex(inv.cat), NET.peer.name, 'net'), mkPlayer(S.catIdx, myName(), 'me')];
+  S.screen = 'play'; S.menuOpen = false; showOv(null);
+  S.level = 1; S.paused = false; S.pops = []; S.parts = []; S.toast = null;
+  buildLevel(); resetActors(); S.phase = 'wait'; S.phaseT = 0;
+  NET.cur = null; NET.lastAt = 0; NET.seq = 0;
+  netPresence();
+  const F = NET.F, base = 'rooms/' + NET.room;
+  NET.rsubs.push(F.onValue(R(base + '/s'), s => { const v = s.val(); if (typeof v === 'string' && S.role === 'guest') netApply(v); }));
+  NET.rsubs.push(F.onValue(R(base + '/host'), s => { if (!s.exists() && S.role === 'guest') netPeerLeft(); }));
+  clearTimeout(NET.waitT);
+  NET.waitT = setTimeout(() => {
+    if (S.role === 'guest' && !NET.cur){ netBackToLobby(); netNote('The hunt didn\u2019t start. Try inviting each other again.'); }
+  }, 12000);
+}
+
+/* during an online hunt */
+const r2 = v => Math.round(v*100)/100;
+const dix = d => d ? DLIST.findIndex(e => e.x === d.x && e.y === d.y) : -1;
+const dirOf = i => DLIST[i] || DIRS.left;
+const FST = ['den','leaving','roam','returning','entering'];
+function netInput(v){
+  const [n, c] = v.split(':'), seq = +n;
+  if (!(seq > NET.inSeq)) return;
+  NET.inSeq = seq;
+  const d = { u:DIRS.up, l:DIRS.left, d:DIRS.down, r:DIRS.right }[c];
+  if (d && S.screen === 'play') setDir(d, 1);
+}
+function netSendDir(d){
+  if (S.role !== 'guest' || !NET.room) return;
+  const c = d === DIRS.up ? 'u' : d === DIRS.left ? 'l' : d === DIRS.down ? 'd' : 'r';
+  quiet(NET.F.set(R('rooms/' + NET.room + '/in'), (++NET.seq) + ':' + c));
+}
+// the eaten scent marks, 5 to a letter
+function dotsCode(){
+  let s = '', acc = 0, n = 0;
+  for (const [c, r] of S.dotCells){ acc = acc*2 + (grid[r][c] === ' ' ? 0 : 1); if (++n === 5){ s += acc.toString(32); acc = 0; n = 0; } }
+  if (n) s += (acc << (5 - n)).toString(32);
+  return s;
+}
+function dotsApply(code){
+  let i = 0, left = 0;
+  for (let k = 0; k < code.length; k++){
+    const v = parseInt(code[k], 32);
+    for (let b = 4; b >= 0 && i < S.dotCells.length; b--, i++){
+      const [c, r] = S.dotCells[i];
+      if ((v >> b) & 1) left++; else grid[r][c] = ' ';
+    }
+  }
+  dotsLeft = left;
+}
+function netSnap(){
+  const ev = NET.ev; NET.ev = [];
+  const p = S.prey;
+  return JSON.stringify({
+    ph:S.phase, pt:r2(S.phaseT), lv:S.level, fr:r2(S.frightT), fm:r2(S.frightMax), hu:r2(S.huntT),
+    hd:S.foxes.indexOf(S.hidden), dy:S.dying, f1:S.firstReady ? 1 : 0,
+    pl:S.players.map(q => [q.score, q.lives, q.out ? 1 : 0, q.preyCaught, q.cat ? [r2(q.cat.x), r2(q.cat.y), dix(q.cat.face), q.cat.moving ? 1 : 0, r2(q.cat.step), r2(q.cat.mouth)] : 0]),
+    fx:S.foxes.map(f => [r2(f.x), r2(f.y), dix(f.face), FST.indexOf(f.state), f.fright ? 1 : 0, r2(f.step)]),
+    pr:p.active ? [r2(p.x), r2(p.y), p.hface, r2(p.step), p.moving ? 1 : 0, p.nibble > 0 ? 1 : 0, p.alert ? 1 : 0, r2(p.time), r2(p.spawnT)] : 0,
+    dt:dotsCode(), ev
+  });
+}
+function netSend(){
+  if (S.role !== 'host' || !NET.room || S.screen !== 'play') return;
+  quiet(NET.F.set(R('rooms/' + NET.room + '/s'), netSnap()));
+}
+function netAim(o, x, y){
+  o._ax = o.x; o._ay = o.y; o._bx = x; o._by = y;
+  if (Math.abs(x - o.x) + Math.abs(y - o.y) > 3){ o._ax = x; o._ay = y; }
+}
+function netApply(js){
+  let m;
+  try { m = JSON.parse(js); } catch (e){ return; }
+  if (!m || !Array.isArray(m.pl) || !Array.isArray(m.fx)) return;
+  const now = performance.now();
+  if (NET.lastAt) NET.iv = NET.iv*.8 + Math.min(250, now - NET.lastAt)*.2;
+  NET.lastAt = now; NET.k0 = now;
+  clearTimeout(NET.waitT);
+  if (m.lv !== S.level || !NET.cur){ S.level = m.lv; buildLevel(); }
+  NET.cur = m;
+  S.phase = m.ph; S.phaseT = m.pt; S.frightT = m.fr; S.frightMax = m.fm || 1; S.huntT = m.hu;
+  S.firstReady = !!m.f1; S.dying = m.dy;
+  S.hidden = m.hd >= 0 ? S.foxes[m.hd] : null;
+  if (typeof m.dt === 'string') dotsApply(m.dt);
+  m.pl.forEach((a, i) => {
+    const pl = S.players[i]; if (!pl || !Array.isArray(a)) return;
+    pl.score = a[0] | 0; pl.lives = a[1] | 0; pl.out = !!a[2]; pl.preyCaught = a[3] | 0;
+    if (Array.isArray(a[4])){
+      const [x, y, fi, mv, st, mo] = a[4];
+      if (!pl.cat) pl.cat = Object.assign(mover(x, y, DIRS.left), { mouth:0 });
+      const c = pl.cat; netAim(c, x, y);
+      c.face = c.dir = dirOf(fi); c.moving = !!mv; c.step = st; c.mouth = mo;
+    } else pl.cat = null;
+  });
+  m.fx.forEach((a, i) => {
+    const f = S.foxes[i]; if (!f || !Array.isArray(a)) return;
+    netAim(f, a[0], a[1]); f.face = dirOf(a[2]); f.state = FST[a[3]] || 'roam'; f.fright = !!a[4]; f.step = a[5];
+  });
+  if (Array.isArray(m.pr)){
+    const [x, y, hf, st, mv, nb, al, tm, sp] = m.pr;
+    if (!S.prey.active) S.prey = Object.assign(mover(x, y, null), { active:true, kind:NET.hostPrey });
+    const q = S.prey; netAim(q, x, y);
+    q.hface = hf; q.step = st; q.moving = !!mv; q.nibble = nb ? 1 : 0; q.alert = !!al; q.time = tm; q.spawnT = sp;
+  } else S.prey = { active:false };
+  for (const e of Array.isArray(m.ev) ? m.ev : []){
+    if (!Array.isArray(e)) continue;
+    if (e[0] === 'p') pop(e[1], e[2], e[3], e[4]);
+    else if (e[0] === 'b') burst(e[1], e[2], e[3], Math.min(30, e[4] | 0));
+    else if (e[0] === 't') toast(String(e[1]));
+    else if (e[0] === 's' && SFX[e[1]]) SFX[e[1]]();
+  }
+  if (Array.isArray(m.ov)){ netCloseRoom(); showOver(String(m.ov[0]), String(m.ov[1])); }
+}
+function netGuestUpdate(dt){
+  if (!NET.cur) return;
+  S.phaseT += dt; S.huntT = Math.max(0, S.huntT - dt); S.frightT = Math.max(0, S.frightT - dt);
+  const k = Math.min(1, (performance.now() - NET.k0) / Math.max(30, NET.iv));
+  const lerp = o => { if (o && o._bx != null){ o.x = o._ax + (o._bx - o._ax)*k; o.y = o._ay + (o._by - o._ay)*k; } };
+  for (const pl of S.players) lerp(pl.cat);
+  for (const f of S.foxes) lerp(f);
+  if (S.prey.active) lerp(S.prey);
+}
+
+/* ending an online hunt */
+function netHostOver(title, text){
+  if (!NET.room) return;
+  const room = NET.room, js = JSON.parse(netSnap());
+  js.ov = [title, text];
+  quiet(NET.F.set(R('rooms/' + room + '/s'), JSON.stringify(js)));
+  netCloseRoom();
+  setTimeout(() => quiet(NET.F.remove(R('rooms/' + room))), 5000);
+}
+function netCloseRoom(){
+  for (const u of NET.rsubs) u();
+  NET.rsubs = [];
+  clearInterval(NET.sendT); NET.sendT = 0; clearTimeout(NET.waitT);
+  if (NET.F && NET.room && S.role === 'guest') quiet(NET.F.onDisconnect(R('rooms/' + NET.room + '/gone')).cancel());
+  if (S.role === 'guest') S.preyId = store.get('prey', 'squirrel') === 'rabbit' ? 'rabbit' : 'squirrel';
+  NET.room = null; S.role = null;
+  netPresence();
+}
+function netPeerLeft(){
+  const name = NET.peer ? NET.peer.name : 'Your friend', role = S.role, room = NET.room;
+  netCloseRoom();
+  if (role === 'host' && room) quiet(NET.F.remove(R('rooms/' + room)));
+  if (S.screen !== 'play') return;
+  if (role === 'guest'){
+    const me = S.players[1];
+    showOver(name + ' left the hunt', 'You scored ' + (me ? me.score : 0).toLocaleString() + ' points.');
+  } else {
+    const pl = S.players[1];
+    if (pl){ pl.out = true; pl.cat = null; }
+    toast(name + ' left the hunt');
+    if (!S.players.some(p => !p.out)) gameOver();
+  }
+}
+function netLeaveGame(){
+  const room = NET.room, role = S.role;
+  if (!room || !NET.F) return;
+  netCloseRoom();
+  if (role === 'host') quiet(NET.F.remove(R('rooms/' + room)));
+  else quiet(NET.F.set(R('rooms/' + room + '/gone'), NET.pid));
+}
+function netBackToLobby(){
+  netLeaveGame();
+  S.players = []; S.role = null; S.play = 'online';
+  S.level = 1; buildLevel(); setupAttract();
+  if (NET.on){ goMenu('online'); netPresence(); }
+  else goOnline();
+}
+
 /* ---------- Boot ---------- */
 const ro = new ResizeObserver(layout);
 ro.observe($('stage'));
@@ -1297,6 +1885,7 @@ function frame(now){
   render();
   if (S.screen === 'title') drawHero();
   else if (S.screen === 'cat' || S.screen === 'prey') drawPortraits();
+  else if (S.screen === 'online') netDrawRows();
   else if (S.screen === 'over') drawOverCat();
   requestAnimationFrame(frame);
 }

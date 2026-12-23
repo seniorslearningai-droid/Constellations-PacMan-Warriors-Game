@@ -1,0 +1,59 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "thornwood": {
+      "lobby": {
+        ".read": true,
+        "$pid": {
+          ".write": true,
+          ".validate": "newData.hasChildren(['name', 'cat', 'state', 't'])",
+          "name": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16" },
+          "cat": { ".validate": "newData.isString() && newData.val().length <= 20" },
+          "state": { ".validate": "newData.val() === 'lobby' || newData.val() === 'playing'" },
+          "t": { ".validate": "newData.isNumber()" },
+          "$other": { ".validate": false }
+        }
+      },
+      "invites": {
+        "$to": {
+          ".read": true,
+          "$from": {
+            ".write": true,
+            ".validate": "newData.hasChildren(['name', 'cat', 'prey', 'room', 't'])",
+            "name": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16" },
+            "cat": { ".validate": "newData.isString() && newData.val().length <= 20" },
+            "prey": { ".validate": "newData.val() === 'squirrel' || newData.val() === 'rabbit'" },
+            "room": { ".validate": "newData.isString() && newData.val().length <= 40" },
+            "t": { ".validate": "newData.isNumber()" },
+            "$other": { ".validate": false }
+          }
+        }
+      },
+      "rooms": {
+        "$room": {
+          ".read": true,
+          ".write": true,
+          ".validate": "newData.hasChild('host')",
+          "host": { ".validate": "newData.isString() && newData.val().length <= 40" },
+          "hostName": { ".validate": "newData.isString() && newData.val().length <= 16" },
+          "hostCat": { ".validate": "newData.isString() && newData.val().length <= 20" },
+          "guest": { ".validate": "newData.isString() && newData.val().length <= 40" },
+          "prey": { ".validate": "newData.val() === 'squirrel' || newData.val() === 'rabbit'" },
+          "t": { ".validate": "newData.isNumber()" },
+          "join": {
+            ".validate": "newData.hasChildren(['name', 'cat', 't'])",
+            "name": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16" },
+            "cat": { ".validate": "newData.isString() && newData.val().length <= 20" },
+            "t": { ".validate": "newData.isNumber()" },
+            "$other": { ".validate": false }
+          },
+          "s": { ".validate": "newData.isString() && newData.val().length <= 8000" },
+          "in": { ".validate": "newData.isString() && newData.val().length <= 16" },
+          "gone": { ".validate": "newData.isString() && newData.val().length <= 40" },
+          "$other": { ".validate": false }
+        }
+      }
+    }
+  }
+}
