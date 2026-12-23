@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Thornwood Hunt</title>
-<meta name="claude:search" content="Thornwood Hunt is a maze-chase arcade game where you play a warrior cat racing through a forest maze. Pick one of five cats, choose to hunt a squirrel or a rabbit, clear the glowing scent trail, eat catmint to make the foxes flee, and dodge four foxes. Plays in a window or full screen. Night-forest look with hedge mazes, fireflies, autumn leaves and snow; a dot-eating maze game in the style of classic arcade chasers.">
+<meta name="claude:search" content="Thornwood Hunt is a maze-chase arcade game where you play a warrior cat racing through a forest maze. Pick one of six cats, choose to hunt a squirrel or a rabbit, clear the glowing scent trail, eat catmint to make the foxes flee, and dodge four foxes. Plays in a window or full screen. Night-forest look with hedge mazes, fireflies, autumn leaves and snow; a dot-eating maze game in the style of classic arcade chasers.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
@@ -172,7 +172,8 @@ const CATS = [
   { id:'tinykit', name:'Tinykit', coat:'Black tabby with copper stripes', base:'#1f1a1b', dark:'#b8581d', shade:'#120e0f', muzzle:'#fdf1e4', chest:null, paws:'#fbeee2', earIn:'#f4a3ab', eye:'#f5a90c', pattern:'tabby', perk:'Tiny frame', perkText:'Harder for foxes to catch', hit:.44, small:.88 },
   { id:'goldpelt', name:'Goldpelt', coat:'Bright gold with a white shoulder stripe', base:'#f5ad16', dark:'#d68a0c', shade:'#cf850d', muzzle:'#f5ad16', chest:null, paws:'#f5ad16', earIn:'#fbc544', eye:'#3a2214', eyeStyle:'bead', noseCol:'#f8d2d9', noseRound:true, noseScale:1.4, noWhisk:true, noMouth:true, pattern:'clay', hi:'#ffd666', stripe:'#fff6e8', earScale:1.2, outline:'rgba(122,66,6,.62)', perk:'Golden touch', perkText:'Prey and iced foxes are worth double', preyPts:2, foxPts:2 },
   { id:'nightbreese', name:'Nightbreese', coat:'Jet black with big yellow eyes', base:'#1e1c24', dark:'#121016', shade:'#131117', muzzle:'#1e1c24', chest:null, paws:'#1e1c24', earIn:null, eye:'#f6c614', eyeStyle:'solid', eyeScale:1.25, eyeGap:1.22, noNose:true, noWhisk:true, noMouth:true, pattern:'clay', hi:'#4b4855', tailW:.14, tailUp:true, outline:'rgba(78,73,92,.95)', streaks:'rgba(255,222,110,.55)', perk:'Speed powers', perkText:'Runs much faster than the others', speed:1.15 },
-  { id:'silversplash', name:'Silversplash', coat:'Silvery gray with white ears', base:'#5f6165', dark:'#3d3f43', shade:'#484a4e', muzzle:'#5f6165', chest:null, paws:'#5f6165', earIn:'#f3f0e6', earInBig:.4, blaze:'#f3f0e6', eye:'#1f2023', eyeStyle:'bead', eyeScale:1.12, noseCol:'#25262a', noseRound:true, noseScale:1.6, noWhisk:true, noMouth:true, pattern:'clay', hi:'#8d9198', sparkle:'#e6ebf3', earScale:1.15, perk:'Long freeze', perkText:'Foxes stay iced longer', fright:1.45 }
+  { id:'silversplash', name:'Silversplash', coat:'Silvery gray with white ears', base:'#5f6165', dark:'#3d3f43', shade:'#484a4e', muzzle:'#5f6165', chest:null, paws:'#5f6165', earIn:'#f3f0e6', earInBig:.4, blaze:'#f3f0e6', eye:'#1f2023', eyeStyle:'bead', eyeScale:1.12, noseCol:'#25262a', noseRound:true, noseScale:1.6, noWhisk:true, noMouth:true, pattern:'clay', hi:'#8d9198', sparkle:'#e6ebf3', earScale:1.15, perk:'Long freeze', perkText:'Foxes stay iced longer', fright:1.45 },
+  { id:'echosong', name:'Echosong', coat:'Light gray and fluffy, green eyes', base:'#b4bac3', dark:'#8a919b', shade:'#969da7', muzzle:'#f3f4f6', chest:'#f3f4f6', paws:'#e8ebee', earIn:'#eab0a6', eye:'#34c46a', noseCol:'#5a616b', cap:'#8d949e', whisk:'#ffffff', pattern:'longhair', perk:'Soothing song', perkText:'Foxes move a bit slower', foxSlow:.92 }
 ];
 const PREYS = {
   squirrel: { name:'Squirrel', text:'Darts about and stops to nibble. Easy to stalk, quick to bolt.', pts:400, wander:.46, flee:.62, nibbles:true },
@@ -742,6 +743,11 @@ function drawCat(g, x, y, s, c, o){
     } else if (c.pattern === 'clay'){
       g.save(); C(g, hx, hy, hr); g.clip();
       g.globalAlpha = .55; g.fillStyle = c.hi; E(g, hx - hr*.3, hy - hr*.5, hr*.6, hr*.35, -.3); g.fill();
+      g.globalAlpha = 1; g.restore();
+    }
+    if (c.cap){
+      g.save(); C(g, hx, hy, hr); g.clip(); g.globalAlpha = .6; g.fillStyle = c.cap;
+      E(g, hx - (v === 'side' ? hr*.15 : 0), hy - hr*.95, hr*.95, hr*.55); g.fill();
       g.globalAlpha = 1; g.restore();
     }
     if (c.blaze){
